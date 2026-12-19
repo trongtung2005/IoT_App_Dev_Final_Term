@@ -148,13 +148,11 @@ Từ những bất tiện thực tế đó, dự án hướng tới thiết kế
 1. **Kiểm soát nắp không chạm (Chế độ Auto):** Cảm biến HC-SR04 phía trước liên tục đo khoảng cách. Khi phát hiện vật cản ≤ 7 cm (lọc nhiễu 2 lần liên tiếp), ESP32 điều khiển Servo MG996R quay mở nắp và phát âm thanh qua loa MAX98357A. Sau tối thiểu 3 giây và không còn vật cản, nắp tự đóng lại.
 2. **Điều khiển thủ công:** Người dùng có thể bấm nút cơ (D12) hoặc bấm nút trên Node-RED Dashboard để mở giữ nắp, đóng nắp, hoặc gạt công tắc tắt/bật chế độ cảm biến tự động.
 3. **Giám sát mức rác thời gian thực:** Cảm biến HC-SR04 gắn dưới nắp đo khoảng cách đến mặt rác (lấy trung bình 7 lần đo), quy đổi ra phần trăm (%) dựa trên chiều cao thùng (`23.0 cm` rỗng, `4.5 cm` đầy) và tự động gửi JSON lên Node-RED mỗi **3 giây** (khi nắp đang đóng) hoặc ngay sau khi đóng nắp.
-4. **Cảnh báo mùi hôi & khói/cháy (MQ-135):** Cảm biến MQ-135 được đọc qua chân ADC `D34`, quy đổi sang giá trị **PPM** dựa trên cầu phân áp `470Ω/820Ω` và `R0 = 11698.8 Ω`. Khi vượt ngưỡng `odorThreshold` hoặc `fireThreshold` (có thể chỉnh trực tiếp từ Dashboard), hệ thống phát âm thanh cảnh báo và cập nhật trạng thái lên Node-RED.
+4. **Cảnh báo mùi hôi & khói/cháy (MQ-135):** Cảm biến MQ-135 được đọc qua chân ADC `D34` rồi quy đổi sang giá trị **PPM**. Khi vượt ngưỡng `odorThreshold` hoặc `fireThreshold` (có thể chỉnh trực tiếp từ Dashboard), hệ thống phát âm thanh cảnh báo và cập nhật trạng thái lên Node-RED.
 
 ---
 
 ## 5. Sơ đồ khối & Lưu đồ thuật toán
-
-![Sơ đồ khối hệ thống](https://drive.google.com/uc?export=view&id=1dphqL6e7rh2Jz6hJsQA7Fu9SsodArX4J)
 
 - **Luồng mở nắp tự động:** Vẫy tay (≤ 7 cm) → Quay Servo mở nắp → Phát âm thanh mở nắp → Chờ ≥ 3s & hết vật cản → Quay Servo đóng nắp → Phát âm thanh đóng nắp → Đo & gửi % rác.
 - **Luồng giám sát định kỳ (mỗi 3 giây):** Kiểm tra nắp đang đóng → Đo % rác & MQ-135 (nếu bật) → Đóng gói JSON gửi lên topic `thung_rac/status` → Node-RED cập nhật Dashboard & ghi file CSV.
@@ -197,17 +195,23 @@ Toàn bộ các chân tín hiệu được bố trí gọn ở dãy bên trái c
 
 ---
 
-## 8. Kết quả thực hiện
+## 8. Cấu hình Node_red
+
+<p align="center">
+  <img src="images/Node_RED.png" width="80%">
+</p>
+
+
+## 9. Kết quả thực hiện
 
 ### Mô hình phần cứng
-![Ảnh phần cứng thực tế](https://drive.google.com/uc?export=view&id=1khJDKJ7UnELADVJ36V2Vxj608eLFGVdD)
 
 ### Giao diện Node-RED Dashboard
 - *(Chèn ảnh chụp màn hình Node-RED Dashboard tại đây)*
 
 ---
 
-## 9. Kết luận
+## 10. Kết luận
 
 - Đã xây dựng thành công mô hình **Thùng rác thông minh IoT** sử dụng ESP32 DevKit V1 kết nối EMQX Cloud (TLS/SSL) và Node-RED Dashboard.
 - Hệ thống đáp ứng đầy đủ các tính năng: tự động đóng/mở không chạm, giám sát % rác theo thời gian thực, phát âm thanh tương tác qua I2S MAX98357A, tích hợp sẵn thuật toán đo và quy đổi PPM cho MQ-135, điều khiển/cài đặt từ xa (Auto/Manual, Loa, Âm lượng, Ngưỡng cảnh báo), giám sát trạng thái kết nối LWT và xuất log CSV phục vụ thống kê.
