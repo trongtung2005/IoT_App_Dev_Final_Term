@@ -31,16 +31,18 @@ Từ những bất tiện thực tế đó, dự án hướng tới thiết kế
 
 | STT | Tên linh kiện | Số lượng | Thông số / Vai trò | Hình ảnh |
 | :-: | :--- | :-: | :--- | :-: |
-| 1 | **ESP32 DevKit V1** | 1 | Vi điều khiển trung tâm, tích hợp WiFi kết nối EMQX Cloud | `![ESP32](link_anh)` |
-| 2 | **Cảm biến siêu âm HC-SR04** | 2 | 1 cái nhận diện tay mở nắp, 1 cái gắn dưới nắp đo % rác | `![HC-SR04](link_anh)` |
-| 3 | **Động cơ Servo MG996R (360°)** | 1 | Cơ cấu chấp hành đóng/mở nắp thùng rác | `![MG996R](link_anh)` |
-| 4 | **Mạch khuếch đại I2S MAX98357A** | 1 | Giải mã âm thanh số I2S từ ESP32 | `![MAX98357A](link_anh)` |
-| 5 | **Loa mini (8Ω - 3W)** | 1 | Phát thông báo giọng nói & còi cảnh báo | `![Loa](link_anh)` |
-| 6 | **Cảm biến khí gas/khói MQ-135** | 1 | Theo dõi nồng độ mùi hôi, khói/khí độc (ADC & PPM) | `![MQ-135](link_anh)` |
-| 7 | **Nút bấm cơ (Push Button)** | 1 | Bấm ngắn để mở giữ/đóng nắp; nhấn giữ 1.5s cập nhật % rác | `![Nut bam](link_anh)` |
-| 8 | **Điện trở 470Ω & 820Ω** | 1 cặp | Cầu phân áp hạ tín hiệu 5V từ chân A0 của MQ-135 xuống mức an toàn (<3.3V) cho ESP32 | `![Dien tro](link_anh)` |
-| 9 | **Mạch nguồn MB102 + Adapter 9V 0.6A** | 1 | Cấp nguồn 5V/3.3V cho hệ thống | `![MB102](link_anh)` |
-| 10 | **Breadboard & Dây cắm Jumper** | 1 bộ | Kết nối và thử nghiệm mạch | `![Breadboard](link_anh)` |
+| 1 | **ESP32 DevKit V1** | 1 | Vi điều khiển trung tâm, tích hợp WiFi kết nối EMQX Cloud | ![ESP32](images/esp32.jpg) |
+| 2 | **Cảm biến siêu âm HC-SR04** | 2 | 1 cái nhận diện tay mở nắp, 1 cái gắn dưới nắp đo % rác | ![HC-SR04](images/hssr04.webp) |
+| 3 | **Động cơ Servo MG996R (360°)** | 1 | Cơ cấu chấp hành đóng/mở nắp thùng rác | ![MG996R](images/MG996.jpg) |
+| 4 | **Mạch khuếch đại I2S MAX98357A** | 1 | Giải mã âm thanh số I2S từ ESP32 | ![MAX98357A](images/MAX98357A.webp) |
+| 5 | **Loa mini (8Ω - 3W)** | 1 | Phát thông báo giọng nói & còi cảnh báo | ![Loa](images/Loa.webp) |
+| 6 | **Cảm biến khí gas/khói MQ-135** | 1 | Theo dõi nồng độ mùi hôi, khói/khí độc (ADC & PPM) | ![MQ-135](images/MQ135.webp) |
+| 7 | **Nút bấm cơ (Push Button)** | 1 | Bấm ngắn để mở giữ/đóng nắp; nhấn giữ 1.5s cập nhật % rác | ![Nút bấm](images/button.webp) |
+| 8 | **Điện trở 470Ω & 820Ω** | 1 cặp | Cầu phân áp hạ tín hiệu 5V từ chân A0 của MQ-135 xuống mức an toàn (<3.3V) cho ESP32 | ![Điện trở](images/tro.jpg) |
+| 9 | **Mạch nguồn MB102** | 1 | Hạ áp và cấp nguồn 5V/3.3V cho hệ thống | ![MB102](images/mb102.png) |
+| 10 | **Adapter 9V 0.6A** | 1 | Nguồn điện cấp vào mạch MB102 | ![Adapter](images/adapter.webp) |
+| 11 | **Breadboard** | 1 | Bảng cắm thử nghiệm mạch | ![Breadboard](images/breadboard.webp) |
+| 12 | **Dây cắm Jumper** | 1 bộ | Kết nối các linh kiện với ESP32 | ![Dây cắm](images/day.jfif) |
 
 ---
 
