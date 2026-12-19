@@ -1,105 +1,130 @@
 # 🗑️ HỆ THỐNG QUẢN LÝ RÁC THẢI THÔNG MINH IOT
-Dự án cuối kỳ của môn học: **Phát triển ứng dụng IoT PHY3640**
 
-Trường: **Trường Đại học Khoa học Tự nhiên, ĐHQGHN (VNU-HUS)**
-
-Giảng viên: **Nguyễn Anh Tuấn**
-
+Dự án cuối kỳ môn học: **Phát triển ứng dụng IoT (PHY3640)**  
+Trường: **Trường Đại học Khoa học Tự nhiên, ĐHQGHN (VNU-HUS)**  
+Giảng viên hướng dẫn: **Nguyễn Anh Tuấn**  
 Sinh viên thực hiện: **Nguyễn Trọng Tùng - 23001638**
+
+---
 
 ## 1. Đặt bài toán
 
 ### Bối cảnh và Nhu cầu thực tế
-Trong bối cảnh đô thị hóa nhanh chóng, các khu vực sinh hoạt tập thể có mật độ dân số cao như trường học, ký túc xá sinh viên, bệnh viện hay các khu chung cư đang phải đối mặt với lượng rác thải sinh hoạt khổng lồ mỗi ngày. Phương thức quản lý rác thải truyền thống hiện nay chủ yếu dựa vào sức người và lịch trình thu gom cố định. Tuy nhiên, cách làm này bộc lộ nhiều điểm hạn chế:
-- **Tình trạng quá tải cục bộ:** Rác thường xuyên bị vứt đầy tràn ra ngoài trước khi đến giờ thu gom, gây mất mỹ quan, phát sinh mùi hôi thối và thu hút côn trùng, ảnh hưởng trực tiếp đến chất lượng không gian sống.
-- **Rủi ro lây nhiễm chéo:** Tại các không gian công cộng, nắp thùng rác chung là nơi tích tụ hàng triệu vi khuẩn. Đặc biệt sau những đại dịch lớn, người dùng ngày càng có tâm lý e ngại, sợ bẩn khi phải dùng tay mở nắp thùng rác. Điều này vô tình dẫn đến thói quen xấu là vứt rác ngay cạnh thùng thay vì bỏ vào bên trong.
-- **Lãng phí nguồn lực:** Nhân viên vệ sinh thường đi thu gom theo một khung giờ cố định mà không biết trước thùng rác nào đã đầy, thùng nào còn trống, dẫn đến lãng phí thời gian và công sức di chuyển.
-- **Nguy cơ hỏa hoạn tiềm ẩn:** Rác thải tập trung nhiều vật liệu dễ cháy, nếu vô tình có tàn thuốc hoặc nguồn nhiệt rơi vào sẽ rất dễ gây cháy nổ nếu không được phát hiện kịp thời.
+Trong không gian sinh hoạt và làm việc cá nhân như bàn học, phòng trọ sinh viên hay phòng ngủ, một chiếc thùng rác nhỏ là vật dụng rất quen thuộc. Tuy nhiên, các loại thùng rác nhỏ truyền thống vẫn bộc lộ nhiều bất tiện trong quá trình sử dụng hằng ngày:
+- **Bất tiện khi bận tay:** Khi đang học tập, làm việc với máy tính, ăn uống hoặc dọn dẹp đồ trên bàn, việc phải dùng tay mở nắp thùng rác vừa bất tiện vừa mất vệ sinh.
+- **Quên đổ rác & phát sinh mùi:** Thùng rác có dung tích nhỏ nên rất nhanh đầy. Nếu đặt dưới gầm bàn hoặc góc khuất, người dùng dễ quên đổ rác, dẫn đến rác bị tràn, có mùi hôi khó chịu trong phòng kín.
+- **Tiềm ẩn rủi ro an toàn:** Việc vô tình vứt tàn thuốc, đồ nóng hoặc chất dễ cháy vào thùng rác nhỏ trong phòng kín có thể gây khói hoặc hỏa hoạn nếu không phát hiện kịp thời.
 
-Từ những "nỗi đau" (pain points) thực tế đó, dự án này được hình thành nhằm nghiên cứu và chế tạo một hệ thống quản lý rác thải thông minh, tích hợp các công nghệ IoT tiên tiến để giải quyết triệt để vấn đề với 3 mục tiêu cốt lõi:
-1. **Tự động hóa không chạm (Touchless Automation):** Loại bỏ hoàn toàn sự tiếp xúc vật lý giữa người dùng và thùng rác, tạo ra trải nghiệm vứt rác an toàn, hợp vệ sinh, ngăn chặn nguy cơ lây truyền dịch bệnh.
-2. **Tối ưu hóa nguồn lực qua Giám sát thời gian thực:** Thu thập và đo lường chính xác sức chứa của thùng rác mọi lúc, mọi nơi. Hệ thống sẽ tự động phân tích và chỉ đưa ra cảnh báo thu gom khi thực sự cần thiết, giúp tối ưu hóa quy trình làm việc của đội ngũ vệ sinh.
-3. **Giáo dục và Nâng cao ý thức cộng đồng:** Vượt lên trên một thiết bị cơ điện tử thông thường, hệ thống sử dụng tương tác âm thanh trực quan để giao tiếp với người dùng. Những lời cảm ơn hay nhắc nhở trực tiếp sẽ đánh vào tâm lý, dần dần hình thành thói quen và ý thức bảo vệ môi trường cho cộng đồng.
-4. **Bảo đảm an toàn phòng chống cháy nổ:** Theo dõi chất lượng không khí bên trong/xung quanh thùng rác để đưa ra báo động khẩn cấp ngay khi có dấu hiệu phát sinh khói hoặc cháy.
+Từ những bất tiện thực tế đó, dự án hướng tới thiết kế một **thùng rác nhỏ thông minh IoT** phục vụ nhu cầu cá nhân với **4 mục tiêu cốt lõi**:
+1. **Tự động hóa không chạm:** Mở nắp tự động khi đưa tay lại gần nhờ cảm biến siêu âm và động cơ servo, đồng thời hỗ trợ nút bấm cơ và điều khiển từ xa khi cần giữ mở nắp lâu.
+2. **Theo dõi mức rác trực quan:** Đo lường chính xác phần trăm (%) rác bên trong thùng theo thời gian thực và hiển thị trên bảng điều khiển Node-RED (trên máy tính).
+3. **Tương tác âm thanh thân thiện:** Phát thông báo giọng nói tiếng Việt qua mạch khuếch đại I2S MAX98357A khi mở/đóng nắp, có thể bật/tắt loa hoặc chỉnh âm lượng linh hoạt để không làm phiền khi cần yên tĩnh.
+4. **Cảnh báo mùi hôi & khói sớm:** Tích hợp cảm biến MQ-135 theo dõi chất lượng không khí bên trong thùng rác (ADC/PPM) và đưa ra cảnh báo ngay khi vượt ngưỡng cài đặt.
 
-### Nguồn cảm hứng và Động lực của dự án
-- **Thực trạng nhức nhối tại không gian công cộng:** Bất kỳ ai từng sống trong ký túc xá đều không xa lạ với hình ảnh những bãi rác tự phát mọc lên quanh các thùng rác chưa kịp dọn. Sự bất tiện và mất vệ sinh này là động lực lớn nhất thôi thúc nhóm phát triển tìm kiếm một giải pháp tự động hóa để thay đổi hiện trạng.
-- **Lấp đầy khoảng trống công nghệ trên thị trường:** Hiện nay, trên thị trường đã xuất hiện các mẫu thùng rác thông minh tự mở nắp. Tuy nhiên, đa số là các sản phẩm gia dụng cao cấp, giá thành rất đắt đỏ, cấu tạo phức tạp và khó bảo trì, hoặc thiếu đi tính năng quản lý đồng bộ qua mạng (IoT) và tương tác bằng giọng nói tiếng Việt.
-- **Mục tiêu xã hội hóa công nghệ:** Dự án hướng tới việc phát triển một mô hình IoT áp dụng vi điều khiển (ESP32) và các linh kiện phổ thông, dễ kiếm, tiết kiệm chi phí. Bằng việc tạo ra một hệ thống vừa rẻ, vừa dễ vận hành và nhân rộng, công nghệ thùng rác thông minh sẽ không còn là một "món đồ xa xỉ", mà có thể dễ dàng tiếp cận và triển khai đồng loạt tại các trường học, bệnh viện, hay cơ sở công cộng quy mô nhỏ và vừa tại Việt Nam.
+### Nguồn cảm hứng và Động lực
+- Mong muốn cải thiện trải nghiệm sinh hoạt hằng ngày trong góc học tập/làm việc bằng một thiết bị nhỏ gọn, tiện lợi và dễ tùy biến.
+- Tự tay xây dựng một mô hình IoT hoàn chỉnh, chi phí hợp lý từ vi điều khiển ESP32 và các linh kiện phổ thông, có khả năng kết nối cloud (EMQX) và quản lý linh hoạt qua Node-RED Dashboard.
 
 ---
 
-## 2. Nội dung chính
+## 2. Linh kiện sử dụng
 
-### Phần cứng
-- **Vi điều khiển:** ESP32 Dev Board
-- **Nhận diện & Đo lường:**
-  - `1 x Cảm biến siêu âm HC-SR04`: Nhận diện tay người dùng để mở nắp.
-  - `1 x Cảm biến siêu âm HC-SR04`: Đo độ sâu/mức độ đầy của rác trong thùng.
-  - `1 x Cảm biến khí gas/khói MQ135`: Theo dõi nồng độ khói/khí độc để cảnh báo cháy.
-- **Cơ cấu chấp hành:**
-  - `1 x Động cơ Servo SG90/MG996R`: Điều khiển đóng/mở nắp thùng.
-- **Giao tiếp âm thanh:**
-  - `1 x IC thu phát âm thanh ISD4004-08MP` kèm loa mini: Cung cấp âm thanh tương tác và cảnh báo.
-- **Hiển thị tại chỗ:**
-  - `2 x Đèn LED`: Báo trạng thái thùng rác (Xanh: Thùng trống/Sẵn sàng, Đỏ: Thùng đầy).
-
-### Phần mềm
-- **Node-RED:**
-  - **Hiển thị:** Biểu đồ Gauge hiển thị phần trăm (%) mức độ đầy của thùng rác.
-  - **Quản lý:** Cảnh báo nhấp nháy đỏ, gửi thông báo từ xa khi cần dọn rác và khi phát hiện hỏa hoạn.
-- **MQTT Broker:** Mosquitto / HiveMQ / EMQX
-- **Môi trường lập trình:** PlatformIO / VSCode / Arduino IDE
+| STT | Tên linh kiện | Số lượng | Thông số / Vai trò | Hình ảnh |
+| :-: | :--- | :-: | :--- | :-: |
+| 1 | **ESP32 DevKit V1** | 1 | Vi điều khiển trung tâm, tích hợp WiFi kết nối EMQX Cloud | `![ESP32](link_anh)` |
+| 2 | **Cảm biến siêu âm HC-SR04** | 2 | 1 cái nhận diện tay mở nắp, 1 cái gắn dưới nắp đo % rác | `![HC-SR04](link_anh)` |
+| 3 | **Động cơ Servo MG996R (360°)** | 1 | Cơ cấu chấp hành đóng/mở nắp thùng rác | `![MG996R](link_anh)` |
+| 4 | **Mạch khuếch đại I2S MAX98357A** | 1 | Giải mã âm thanh số I2S từ ESP32 | `![MAX98357A](link_anh)` |
+| 5 | **Loa mini (8Ω - 3W)** | 1 | Phát thông báo giọng nói & còi cảnh báo | `![Loa](link_anh)` |
+| 6 | **Cảm biến khí gas/khói MQ-135** | 1 | Theo dõi nồng độ mùi hôi, khói/khí độc (ADC & PPM) | `![MQ-135](link_anh)` |
+| 7 | **Nút bấm cơ (Push Button)** | 1 | Bấm ngắn để mở giữ/đóng nắp; nhấn giữ 1.5s cập nhật % rác | `![Nut bam](link_anh)` |
+| 8 | **Điện trở 470Ω & 820Ω** | 1 cặp | Cầu phân áp hạ tín hiệu 5V từ chân A0 của MQ-135 xuống mức an toàn (<3.3V) cho ESP32 | `![Dien tro](link_anh)` |
+| 9 | **Mạch nguồn MB102 + Adapter 9V 0.6A** | 1 | Cấp nguồn 5V/3.3V cho hệ thống | `![MB102](link_anh)` |
+| 10 | **Breadboard & Dây cắm Jumper** | 1 bộ | Kết nối và thử nghiệm mạch | `![Breadboard](link_anh)` |
 
 ---
 
-## 3. Nguyên lý hoạt động
+## 3. Phần mềm & Giao thức
 
-1. **Kiểm soát nắp không chạm:** Cảm biến siêu âm mặt trước nhận diện tay người dùng tiến lại gần, kích hoạt ESP32 mở nắp thông qua động cơ servo.
-2. **Tương tác âm thanh thông minh:** Tích hợp IC ISD4004 để phát lời chào lịch sự (*"Xin cảm ơn bạn đã vứt rác đúng nơi quy định"*) khi vứt rác, và âm thanh cảnh báo (*"Thùng rác đã đầy, vui lòng dọn dẹp"*) khi rác chạm mốc 100%.
-3. **Giám sát thời gian thực:** Cảm biến siêu âm gắn trên nắp liên tục tính toán khoảng cách đến bề mặt rác và quy đổi thành tỷ lệ phần trăm (%) sức chứa của thùng. Đèn LED trạng thái cung cấp phản hồi trực quan ngay tại chỗ.
-4. Cảnh báo khói/cháy nổ: Cảm biến MQ135 liên tục đọc nồng độ khói/khí gas. Nếu thông số vượt quá ngưỡng an toàn định trước, hệ thống lập tức phát còi báo động qua loa và gửi tín hiệu cảnh báo cháy lên màn hình quản lý.
-4. **Tích hợp Dashboard:** Toàn bộ dữ liệu về mức rác và trạng thái hệ thống được truyền liên tục qua giao thức MQTT tới bảng điều khiển Node-RED để quản lý từ xa và tạo cảnh báo.
+- **Môi trường lập trình:** PlatformIO (Visual Studio Code) / Arduino C++
+- **Thư viện chính:** `WiFi`, `WiFiClientSecure`, `PubSubClient`, `ArduinoJson`, `ESP32Servo`, `ESP_I2S`
+- **MQTT Broker:** EMQX Cloud (MQTT over TLS/SSL, Port `8883`)
+- **Giao diện giám sát & điều khiển:** Node-RED Dashboard
+  - **Giám sát trạng thái:** Đồng hồ thời gian thực, trạng thái kết nối ESP32 (`ONLINE`/`OFFLINE` qua MQTT LWT), đồng hồ Gauge % rác, biểu đồ lịch sử % rác, trạng thái nắp và loa.
+  - **Chất lượng không khí (MQ-135):** Hiển thị trạng thái (`NORMAL`/`ODOR`/`FIRE`), giá trị `ADC (0–4095)`, nồng độ quy đổi `PPM` và biểu đồ theo thời gian thực.
+  - **Điều khiển từ xa:** Nút `MỞ GIỮ NẮP`, `ĐÓNG NẮP`, công tắc gạt bật/tắt **Âm thanh (Loa)** và công tắc gạt **Tự động mở nắp (Auto/Manual)**.
+  - **Cài đặt hệ thống:** Thanh trượt chỉnh **Âm lượng loa (%)**, 2 ô chỉnh **Ngưỡng mùi (ADC)** và **Ngưỡng cháy (ADC)**.
+  - **Lưu trữ dữ liệu:** Tự động ghi log lịch sử ra file `thung_rac_log.csv`.
 
 ---
 
-## 4. Sơ đồ khối (Block Diagram)
+## 4. Nguyên lý hoạt động
+
+1. **Kiểm soát nắp không chạm (Chế độ Auto):** Cảm biến HC-SR04 phía trước liên tục đo khoảng cách. Khi phát hiện vật cản ≤ 7 cm (lọc nhiễu 2 lần liên tiếp), ESP32 điều khiển Servo MG996R quay mở nắp và phát âm thanh qua loa MAX98357A. Sau tối thiểu 3 giây và không còn vật cản, nắp tự đóng lại.
+2. **Điều khiển thủ công:** Người dùng có thể bấm nút cơ (D12) hoặc bấm nút trên Node-RED Dashboard để mở giữ nắp, đóng nắp, hoặc gạt công tắc tắt/bật chế độ cảm biến tự động.
+3. **Giám sát mức rác thời gian thực:** Cảm biến HC-SR04 gắn dưới nắp đo khoảng cách đến mặt rác (lấy trung bình 7 lần đo), quy đổi ra phần trăm (%) dựa trên chiều cao thùng (`23.0 cm` rỗng, `4.5 cm` đầy) và tự động gửi JSON lên Node-RED mỗi **3 giây** (khi nắp đang đóng) hoặc ngay sau khi đóng nắp.
+4. **Cảnh báo mùi hôi & khói/cháy (MQ-135):** Cảm biến MQ-135 được đọc qua chân ADC `D34`, quy đổi sang giá trị **PPM** dựa trên cầu phân áp `470Ω/820Ω` và `R0 = 11698.8 Ω`. Khi vượt ngưỡng `odorThreshold` hoặc `fireThreshold` (có thể chỉnh trực tiếp từ Dashboard), hệ thống phát âm thanh cảnh báo và cập nhật trạng thái lên Node-RED.
+
+---
+
+## 5. Sơ đồ khối & Lưu đồ thuật toán
 
 ![Sơ đồ khối hệ thống](https://drive.google.com/uc?export=view&id=1dphqL6e7rh2Jz6hJsQA7Fu9SsodArX4J)
 
-### Lưu đồ thuật toán
-- **Phần tiệm cận:** Nhận diện khoảng cách -> Mở nắp bằng Servo -> Phát âm thanh chào -> Đóng nắp.
-- **Phần đo lường:** Đo khoảng cách thùng -> Tính % rác -> Cập nhật LED -> Gửi MQTT -> Phát âm cảnh báo nếu >90%.
+- **Luồng mở nắp tự động:** Vẫy tay (≤ 7 cm) → Quay Servo mở nắp → Phát âm thanh mở nắp → Chờ ≥ 3s & hết vật cản → Quay Servo đóng nắp → Phát âm thanh đóng nắp → Đo & gửi % rác.
+- **Luồng giám sát định kỳ (mỗi 3 giây):** Kiểm tra nắp đang đóng → Đo % rác & MQ-135 (nếu bật) → Đóng gói JSON gửi lên topic `thung_rac/status` → Node-RED cập nhật Dashboard & ghi file CSV.
+- **Luồng điều khiển từ xa:** Node-RED gửi lệnh lên topic `thung_rac/cmd` (`OPEN`, `CLOSE`, `MUTE`, `UNMUTE`, `AUTO_ON`, `AUTO_OFF`, `VOL:<0-100>`, `ODOR:<val>`, `FIRE:<val>`) → ESP32 thực thi và phản hồi trạng thái mới.
 
 ---
 
-## 5. Sơ đồ chân kết nối (Pin Diagram)
+## 6. Bảng đấu nối chân linh kiện (Pin Diagram)
 
-Sơ đồ chân được thiết kế và mô phỏng bằng phần mềm Fritzing. Bảng kết nối với các chân của ESP32:
+Toàn bộ các chân tín hiệu được bố trí gọn ở dãy bên trái của bo mạch **ESP32 DevKit V1**:
+
+| Linh kiện | Chân trên linh kiện | Chân ESP32 / Nguồn | Ghi chú |
+| :--- | :--- | :--- | :--- |
+| **Servo MG996R (360°)** | Tín hiệu (Cam) | `D13` (GPIO13) | Xung PWM (`STOP=1500us`, `OPEN=2000us`, `CLOSE=1000us`) |
+| | VCC (Đỏ) / GND (Nâu) | `5V` / `GND` | Nguồn chung từ MB102 |
+| **Nút bấm cơ** | Chân 1 | `D12` (GPIO12) | Sử dụng `INPUT_PULLUP` nội |
+| | Chân 2 | `GND` | Nối đất |
+| **HC-SR04 (Phía trước - mở nắp)** | `TRIG` | `D14` (GPIO14) | Phát xung siêu âm |
+| | `ECHO` | `D27` (GPIO27) | Nhận xung phản hồi |
+| | `VCC` / `GND` | `5V` / `GND` | Nguồn chung |
+| **HC-SR04 (Dưới nắp - đo % rác)** | `TRIG` | `D26` (GPIO26) | Phát xung siêu âm |
+| | `ECHO` | `D35` (GPIO35) | Chân chỉ đọc (Input-only) |
+| | `VCC` / `GND` | `5V` / `GND` | Nguồn chung |
+| **Mạch I2S MAX98357A** | `LRC` | `D32` (GPIO32) | Word Select / LRCLK |
+| | `BCLK` | `D33` (GPIO33) | Bit Clock |
+| | `DIN` | `D25` (GPIO25) | Data Input |
+| | `VIN` / `GND` | `5V` / `GND` | Nguồn chung |
+| **Cảm biến khí MQ-135** | `A0` | `D34` (GPIO34) | Qua cầu phân áp: `A0` → `470Ω` → `D34` → `820Ω` → `GND` |
+| | `VCC` / `GND` | `5V` / `GND` | Đổi `ENABLE_MQ135 = true` khi hoàn tất đấu nối |
 
 ---
 
-## 6. Kết quả thực hiện
+## 7. Cấu hình MQTT Topics
+
+| Topic | Chiều truyền | Nội dung |
+| :--- | :--- | :--- |
+| `thung_rac/status` | ESP32 → Node-RED | JSON chứa `lid`, `manual_hold`, `auto_mode`, `percent`, `sound`, `volume`, `gas`, `gas_ppm`, `gas_status`, `odor_th`, `fire_th` |
+| `thung_rac/online` | ESP32 → EMQX → Node-RED | Trạng thái `ONLINE` / `OFFLINE` (sử dụng Last Will and Testament - LWT) |
+| `thung_rac/cmd` | Node-RED → ESP32 | Các lệnh điều khiển từ xa (`OPEN`, `CLOSE`, `MUTE`, `UNMUTE`, `AUTO_ON`, `AUTO_OFF`, `VOL:xx`, `ODOR:xx`, `FIRE:xx`) |
+
+---
+
+## 8. Kết quả thực hiện
 
 ### Mô hình phần cứng
-### Ảnh chụp phần cứng dự kiến
-![Ảnh phần cứng dự kiến](https://drive.google.com/uc?export=view&id=1khJDKJ7UnELADVJ36V2Vxj608eLFGVdD)
+![Ảnh phần cứng thực tế](https://drive.google.com/uc?export=view&id=1khJDKJ7UnELADVJ36V2Vxj608eLFGVdD)
 
-### Node-RED Dashboard 2.0
-- Bảng điều khiển Node-RED bao gồm 3 nhóm chính: **Home**, **Bin Status** và **Waste Level**.
-- Giao diện **Home** hiển thị thời gian hiện tại, thông tin tác giả và trạng thái kết nối MQTT.
-- Giao diện **Waste Level** nổi bật với biểu đồ Gauge, hiển thị trực quan tỷ lệ phần trăm rác đầy (0-100%) theo thời gian thực.
-- Giao diện **Bin Status** được sử dụng để hiển thị các cảnh báo từ xa, kích hoạt đèn báo đỏ nhấp nháy trên màn hình khi thùng đã đầy hoàn toàn và cần được thu dọn ngay lập tức.
+### Giao diện Node-RED Dashboard
+- *(Chèn ảnh chụp màn hình Node-RED Dashboard tại đây)*
 
 ---
 
-## 7. Kết luận
+## 9. Kết luận
 
-- Đã phát triển thành công một hệ thống quản lý rác thải thông minh với các tính năng:
-  - Giám sát mức rác theo thời gian thực, tính toán chính xác theo tỷ lệ phần trăm.
-  - Tự động đóng/mở nắp không chạm thông qua cảm biến và động cơ servo.
-  - Tương tác bằng giọng nói giúp khuyến khích người dùng và cảnh báo thùng đầy thông qua IC thu phát âm thanh.
-  - Tích hợp bảng điều khiển qua Node-RED để giám sát và quản lý cảnh báo từ xa.
-- Đã triển khai thành công giao thức MQTT để truyền và nhận dữ liệu một cách ổn định, liên tục giữa hệ thống ESP32 và bảng điều khiển Node-RED.
+- Đã xây dựng thành công mô hình **Thùng rác thông minh IoT** sử dụng ESP32 DevKit V1 kết nối EMQX Cloud (TLS/SSL) và Node-RED Dashboard.
+- Hệ thống đáp ứng đầy đủ các tính năng: tự động đóng/mở không chạm, giám sát % rác theo thời gian thực, phát âm thanh tương tác qua I2S MAX98357A, tích hợp sẵn thuật toán đo và quy đổi PPM cho MQ-135, điều khiển/cài đặt từ xa (Auto/Manual, Loa, Âm lượng, Ngưỡng cảnh báo), giám sát trạng thái kết nối LWT và xuất log CSV phục vụ thống kê.
 
-🎥 **Video demo:** 
+🎥 **Video demo:** *(Chèn link video tại đây)*
