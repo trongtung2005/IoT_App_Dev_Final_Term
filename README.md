@@ -33,7 +33,7 @@ Từ những bất tiện thực tế đó, dự án hướng tới thiết kế
   <thead>
     <tr>
       <th align="center" width="5%">STT</th>
-      <th align="left" width="30%">Tên linh kiện</th>
+      <th align="left" width="27%">Tên linh kiện</th>
       <th align="center" width="8%">Số lượng</th>
       <th align="left" width="45%">Thông số / Vai trò</th>
       <th align="center" width="20%">Hình ảnh</th>
