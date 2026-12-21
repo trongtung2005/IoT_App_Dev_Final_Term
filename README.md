@@ -199,7 +199,7 @@ Toàn bộ các chân tín hiệu được bố trí gọn ở dãy bên trái c
 ## 8. Cấu hình Node-RED
 
 <p align="center">
-  <img src="images/Node_RED.png" width="80%">
+  <img src="images/Node_RED.png" width="100%">
 </p>
 
 ---
@@ -210,7 +210,10 @@ Toàn bộ các chân tín hiệu được bố trí gọn ở dãy bên trái c
 - *(Chèn ảnh chụp mô hình phần cứng tại đây)*
 
 ### Giao diện Node-RED Dashboard
-- *(Chèn ảnh chụp màn hình Node-RED Dashboard tại đây)*
+
+<p align="center">
+  <img src="images/Node_REDui.png" width="100%">
+</p>
 
 ---
 
