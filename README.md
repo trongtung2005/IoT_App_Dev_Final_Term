@@ -240,4 +240,4 @@ Toàn bộ các chân tín hiệu được bố trí gọn ở dãy bên trái c
 - Đã xây dựng thành công mô hình **Thùng rác thông minh IoT** sử dụng ESP32 DevKit V1 kết nối EMQX Cloud (TLS/SSL) và Node-RED Dashboard.
 - Hệ thống đáp ứng đầy đủ các tính năng: tự động đóng/mở không chạm, giám sát % rác theo thời gian thực, phát âm thanh tiếng Việt qua I2S MAX98357A, đo và quy đổi PPM cho MQ-135 với cầu phân áp 2 × `9.68kΩ` an toàn & tuyến tính, điều khiển/cài đặt từ xa (Auto/Manual, Loa, Âm lượng, Ngưỡng cảnh báo), giám sát trạng thái kết nối LWT và xuất log CSV phục vụ thống kê.
 
-🎥 **Video demo:** https://drive.google.com/file/d/1ExzgptN7J_sFi1MpkJ-iVMHW3srH_81u/view?usp=sharing
+🎥 **Video demo:** https://drive.google.com/file/d/1EWdL1S9-Awi0AXzKsullQIWizM5TLwzC/view?usp=sharing
