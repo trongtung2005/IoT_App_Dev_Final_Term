@@ -216,11 +216,6 @@ Toàn bộ các chân tín hiệu được bố trí gọn ở dãy bên trái c
 </p>
 
 ### Giao diện Node-RED Dashboard
-<p align="center">
-  <img src="images/Node_REDui.png" width="90%">
-</p>
-
-### Giao diện Node-RED Dashboard
 
 <p align="center">
   <img src="images/Node_REDui.png" width="100%">
