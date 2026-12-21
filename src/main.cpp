@@ -5,6 +5,7 @@
 #include <ArduinoJson.h>
 #include <ESP32Servo.h>
 #include <ESP_I2S.h>
+#include <Preferences.h>
 #include <math.h>
 #include "am_thanh_esp32.h"
 
@@ -24,6 +25,7 @@ WiFiClientSecure espClient;
 PubSubClient mqtt(espClient);
 Servo trashServo;
 I2SClass I2S;
+Preferences prefs;
 
 const int servoPin     = 13;
 const int buttonPin    = 12;
@@ -46,6 +48,7 @@ const int CLOSE_TIME = 400;
 const int TRIGGER_DIST   = 7;
 const float EMPTY_DIST   = 23.0;
 const float FULL_DIST    = 4.5;
+const unsigned long CLOSE_DELAY_MS = 5000;
 
 const bool ENABLE_MQ135  = true;
 const float R1_DIV       = 9680.0;
@@ -53,7 +56,7 @@ const float R2_DIV       = 9680.0;
 const float RL_VALUE     = 10000.0;
 const float VCC_SENSOR   = 5.07;
 const float VREF_ESP32   = 3.3;
-const float R0_CALIB     = 11698.8;
+const float R0_CALIB     = 175550.0;
 
 bool soundEnabled = true;
 bool autoMode     = true;
@@ -68,17 +71,41 @@ bool autoClosePending = false;
 int currentPercent = 0;
 int lastGasValue = -1;
 float lastGasPpm = -1.0;
-String lastGasStatus = "OFF";
+String lastGasStatus = "Đang tắt";
 int frontDetectCount = 0;
 
 unsigned long lidOpenedAt = 0;
 unsigned long lastCloseAt = 0;
 unsigned long lastFrontCheckAt = 0;
+unsigned long lastHandSeenAt = 0;
 unsigned long lastOdorAlertTime = 0;
 unsigned long lastFireAlertTime = 0;
 unsigned long lastPrintGasTime  = 0;
 unsigned long lastMqttReconnect = 0;
 unsigned long lastMqttPublish = 0;
+
+void loadSettings() {
+  prefs.begin("thung_rac", true);
+  soundEnabled  = prefs.getBool("sound", true);
+  autoMode      = prefs.getBool("auto", true);
+  volumePct     = prefs.getInt("vol", 65);
+  odorThreshold = prefs.getInt("odor", 1050);
+  fireThreshold = prefs.getInt("fire", 1850);
+  prefs.end();
+  Serial.printf("[SETTINGS] Sound=%d | Auto=%d | Vol=%d%% | Odor=%d | Fire=%d\n",
+                soundEnabled, autoMode, volumePct, odorThreshold, fireThreshold);
+}
+
+void saveSettings() {
+  prefs.begin("thung_rac", false);
+  prefs.putBool("sound", soundEnabled);
+  prefs.putBool("auto", autoMode);
+  prefs.putInt("vol", volumePct);
+  prefs.putInt("odor", odorThreshold);
+  prefs.putInt("fire", fireThreshold);
+  prefs.end();
+  Serial.println("[SETTINGS] Da luu vao Flash!");
+}
 
 void setupI2S() {
   I2S.setPins(I2S_BCLK, I2S_LRC, I2S_DIN);
@@ -129,6 +156,62 @@ void playWav(const uint8_t* wavData, unsigned int wavLen, float volScale = -1.0,
       I2S.write((uint8_t*)buffer, chunk * sizeof(int16_t));
     }
   }
+}
+
+void playDigit(int d) {
+  switch (d) {
+    case 0: playWav(so_0_wav, so_0_len, -1.0, 20); break;
+    case 1: playWav(so_1_wav, so_1_len, -1.0, 20); break;
+    case 2: playWav(so_2_wav, so_2_len, -1.0, 20); break;
+    case 3: playWav(so_3_wav, so_3_len, -1.0, 20); break;
+    case 4: playWav(so_4_wav, so_4_len, -1.0, 20); break;
+    case 5: playWav(so_5_wav, so_5_len, -1.0, 20); break;
+    case 6: playWav(so_6_wav, so_6_len, -1.0, 20); break;
+    case 7: playWav(so_7_wav, so_7_len, -1.0, 20); break;
+    case 8: playWav(so_8_wav, so_8_len, -1.0, 20); break;
+    case 9: playWav(so_9_wav, so_9_len, -1.0, 20); break;
+  }
+}
+
+void speakPercent(int pct) {
+  if (!soundEnabled || volumePct <= 0 || pct < 0) return;
+
+  if (pct >= 100) {
+    playWav(rac_day_wav, rac_day_len, -1.0, 200);
+    return;
+  }
+
+  playWav(muc_rac_wav, muc_rac_len, -1.0, 30);
+
+  if (pct <= 10) {
+    if (pct == 10) {
+      playWav(so_10_wav, so_10_len, -1.0, 20);
+    } else {
+      playDigit(pct);
+    }
+  } else if (pct < 20) {
+    playWav(so_10_wav, so_10_len, -1.0, 20);
+    int unit = pct % 10;
+    if (unit == 5) {
+      playWav(so_lam_wav, so_lam_len, -1.0, 20);
+    } else {
+      playDigit(unit);
+    }
+  } else {
+    int tens = pct / 10;
+    int unit = pct % 10;
+    playDigit(tens);
+    playWav(so_muoi_wav, so_muoi_len, -1.0, 20);
+    if (unit == 1) {
+      playWav(so_mot_sac_wav, so_mot_sac_len, -1.0, 20);
+    } else if (unit == 5) {
+      playWav(so_lam_wav, so_lam_len, -1.0, 20);
+    } else if (unit > 0) {
+      playDigit(unit);
+    }
+  }
+
+  playWav(phan_tram_wav, phan_tram_len, -1.0, 200);
 }
 
 int readMQ135Average() {
@@ -189,7 +272,10 @@ int getTrashPercent() {
     delay(20);
   }
 
-  if (validCount == 0) return -1;
+  if (validCount == 0) {
+    Serial.println("[MUC RAC] LOI: Khong nhan duoc tin hieu tu HC-SR04 (chan 26/35)!");
+    return -1;
+  }
   float avgDist = sum / validCount;
 
   float pct = ((EMPTY_DIST - avgDist) / (EMPTY_DIST - FULL_DIST)) * 100.0;
@@ -219,11 +305,11 @@ void publishStatus() {
   doc["volume"] = volumePct;
   doc["gas"] = ENABLE_MQ135 ? lastGasValue : -1;
   doc["gas_ppm"] = ENABLE_MQ135 ? round(lastGasPpm * 10.0) / 10.0 : -1.0;
-  doc["gas_status"] = ENABLE_MQ135 ? lastGasStatus : "OFF";
+  doc["gas_status"] = ENABLE_MQ135 ? lastGasStatus : "Đang tắt";
   doc["odor_th"] = odorThreshold;
   doc["fire_th"] = fireThreshold;
 
-  char buffer[280];
+  char buffer[300];
   serializeJson(doc, buffer);
   mqtt.publish(TOPIC_PUB_STATUS, buffer);
   Serial.print("[MQTT PUB] ");
@@ -240,6 +326,7 @@ void openLid(bool isManual = false) {
   manualHoldOpen = isManual;
   autoClosePending = !isManual;
   lidOpenedAt = millis();
+  lastHandSeenAt = millis();
   publishStatus();
   playWav(mo_nap_wav, mo_nap_len, -1.0, 200);
 }
@@ -257,10 +344,15 @@ void closeLid(bool checkLevelAfterClose = true) {
   playWav(dong_nap_wav, dong_nap_len, -1.0, 200);
 
   if (checkLevelAfterClose) {
-    delay(250);
-    getTrashPercent();
+    delay(500);
+    int pct = getTrashPercent();
+    publishStatus();
+    if (pct >= 0) {
+      speakPercent(pct);
+    }
+  } else {
+    publishStatus();
   }
-  publishStatus();
 }
 
 void setupWiFi() {
@@ -296,38 +388,47 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
   } else if (msg == "CLOSE") {
     closeLid(true);
   } else if (msg == "CHECK") {
-    getTrashPercent();
+    int pct = getTrashPercent();
     publishStatus();
+    if (pct >= 0) speakPercent(pct);
   } else if (msg == "MUTE") {
     soundEnabled = false;
+    saveSettings();
     publishStatus();
   } else if (msg == "UNMUTE") {
     soundEnabled = true;
+    saveSettings();
     publishStatus();
   } else if (msg == "TOGGLE_SOUND") {
     soundEnabled = !soundEnabled;
+    saveSettings();
     publishStatus();
   } else if (msg == "AUTO_ON") {
     autoMode = true;
+    saveSettings();
     Serial.println("[CHE DO] Da BAT tu dong mo nap.");
     publishStatus();
   } else if (msg == "AUTO_OFF") {
     autoMode = false;
+    saveSettings();
     Serial.println("[CHE DO] Da TAT tu dong mo nap (chi dung nut bam / web).");
     publishStatus();
   } else if (msg.startsWith("VOL:")) {
     int v = msg.substring(4).toInt();
     volumePct = constrain(v, 0, 100);
+    saveSettings();
     Serial.printf("[AM LUONG] Dat thanh %d%%\n", volumePct);
     publishStatus();
   } else if (msg.startsWith("ODOR:")) {
     int th = msg.substring(5).toInt();
     odorThreshold = constrain(th, 200, 4000);
+    saveSettings();
     Serial.printf("[MQ-135] Nguong mui = %d\n", odorThreshold);
     publishStatus();
   } else if (msg.startsWith("FIRE:")) {
     int th = msg.substring(5).toInt();
     fireThreshold = constrain(th, 500, 4095);
+    saveSettings();
     Serial.printf("[MQ-135] Nguong chay = %d\n", fireThreshold);
     publishStatus();
   }
@@ -353,26 +454,21 @@ void reconnectMQTT() {
   }
 }
 
-int checkButtonAction() {
+bool isButtonPressed() {
   if (digitalRead(buttonPin) == LOW) {
-    unsigned long pressStart = millis();
     delay(35);
     if (digitalRead(buttonPin) == LOW) {
-      while (digitalRead(buttonPin) == LOW) {
-        if (millis() - pressStart >= 1500) {
-          while (digitalRead(buttonPin) == LOW) delay(15);
-          return 2;
-        }
-        delay(15);
-      }
-      return 1;
+      while (digitalRead(buttonPin) == LOW) delay(15);
+      return true;
     }
   }
-  return 0;
+  return false;
 }
 
 void setup() {
   Serial.begin(115200);
+
+  loadSettings();
 
   pinMode(trigFrontPin, OUTPUT);
   pinMode(echoFrontPin, INPUT);
@@ -417,8 +513,7 @@ void loop() {
     publishStatus();
   }
 
-  int btnAction = checkButtonAction();
-  if (btnAction == 1) {
+  if (isButtonPressed()) {
     if (!isLidOpen) {
       openLid(true);
     } else if (autoClosePending && !manualHoldOpen) {
@@ -428,11 +523,6 @@ void loop() {
     } else {
       closeLid(true);
     }
-  } else if (btnAction == 2) {
-    if (!isLidOpen) {
-      getTrashPercent();
-      publishStatus();
-    }
   }
 
   bool serialTrigger = false;
@@ -440,8 +530,9 @@ void loop() {
     char cmd = Serial.read();
     if (cmd == 'a' || cmd == 'A') serialTrigger = true;
     if (cmd == 'p' || cmd == 'P') {
-      getTrashPercent();
+      int pct = getTrashPercent();
       publishStatus();
+      if (pct >= 0) speakPercent(pct);
     }
     if (cmd == 'g' || cmd == 'G') {
       if (ENABLE_MQ135) {
@@ -453,6 +544,7 @@ void loop() {
     }
     if (cmd == 'm' || cmd == 'M') {
       soundEnabled = !soundEnabled;
+      saveSettings();
       publishStatus();
     }
     while (Serial.available() > 0) Serial.read();
@@ -461,10 +553,16 @@ void loop() {
   if (manualHoldOpen) return;
 
   if (autoClosePending && isLidOpen) {
-    if (now - lidOpenedAt >= 3000 && now - lastFrontCheckAt >= 80) {
+    if (now - lastFrontCheckAt >= 80) {
       lastFrontCheckAt = now;
-      if (getFrontDistance() > TRIGGER_DIST) {
-        closeLid(true);
+      long d = getFrontDistance();
+
+      if (d > 2 && d <= TRIGGER_DIST) {
+        lastHandSeenAt = now;
+      } else {
+        if ((now - lidOpenedAt >= 3000) && (now - lastHandSeenAt >= CLOSE_DELAY_MS)) {
+          closeLid(true);
+        }
       }
     }
     return;
@@ -480,21 +578,21 @@ void loop() {
     }
 
     if (lastGasValue >= fireThreshold) {
-      lastGasStatus = "FIRE";
+      lastGasStatus = "Cảnh báo cháy";
       if (now - lastFireAlertTime > 15000 || lastFireAlertTime == 0) {
         lastFireAlertTime = now;
         publishStatus();
         playWav(bao_chay_wav, bao_chay_len, min(1.0f, (volumePct / 100.0f) + 0.1f), 300);
       }
     } else if (lastGasValue >= odorThreshold) {
-      lastGasStatus = "ODOR";
+      lastGasStatus = "Có mùi hôi";
       if (now - lastOdorAlertTime > 300000UL || lastOdorAlertTime == 0) {
         lastOdorAlertTime = now;
         publishStatus();
         playWav(mui_hoi_wav, mui_hoi_len, -1.0, 300);
       }
     } else {
-      lastGasStatus = "NORMAL";
+      lastGasStatus = "Bình thường";
     }
   }
 

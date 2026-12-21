@@ -1,47 +1,36 @@
 [
     {
-        "id": "ef87aaf0e1d9b440",
+        "id": "68cddb7926ad10c1",
         "type": "tab",
         "label": "Thùng Rác Thông Minh",
         "disabled": false,
-        "info": "Full tính năng: % rác + biểu đồ, MQ-135 (ADC/PPM/ngưỡng), Auto/Manual, chỉnh âm lượng, LWT Online/Offline, xuất CSV"
+        "info": "Dashboard hoàn chỉnh: Header Online/Giờ, Mức rác dạng cột trụ, Gauge ADC MQ-135 có node lọc số, đồng bộ 2 chiều, cảnh báo popup"
     },
     {
-        "id": "fb124223fd09ed9f",
-        "type": "mqtt in",
-        "z": "ef87aaf0e1d9b440",
-        "name": "Nhận trạng thái ESP32",
-        "topic": "thung_rac/status",
-        "qos": "0",
-        "datatype": "json",
-        "broker": "mqtt_broker_emqx_v4",
-        "nl": false,
-        "rap": true,
-        "rh": 0,
-        "inputs": 0,
-        "x": 610,
-        "y": 270,
+        "id": "0ff988431b6afe46",
+        "type": "ui_template",
+        "z": "68cddb7926ad10c1",
+        "group": "group_monitor_v4",
+        "name": "Header: Giờ & Online (Ẩn ô trống)",
+        "order": 99,
+        "width": 6,
+        "height": 0,
+        "format": "<style>.nr-dashboard-cardpanel md-card[node-id=\"header_template_v6\"] { display: none !important; }</style>\n<script id=\"custom-header-script\">\n(function(scope) {\n  function ensureHeaderContainer() {\n    var toolbar = document.querySelector('md-toolbar .md-toolbar-tools');\n    if (!toolbar) return null;\n    var box = document.getElementById('iot-header-status');\n    if (!box) {\n      box = document.createElement('div');\n      box.id = 'iot-header-status';\n      box.style.cssText = 'margin-left:auto; display:flex; align-items:center; gap:14px; font-size:14px; font-weight:500;';\n      box.innerHTML = '<span id=\"iot-hdr-online\" style=\"background:rgba(255,255,255,0.18); padding:4px 10px; border-radius:16px;\">🔴 OFFLINE</span><span id=\"iot-hdr-time\" style=\"opacity:0.95;\">--:--:--</span>';\n      toolbar.appendChild(box);\n    }\n    return box;\n  }\n\n  function updateClock() {\n    ensureHeaderContainer();\n    var t = document.getElementById('iot-hdr-time');\n    if (t) {\n      var d = new Date();\n      var timeStr = d.toLocaleTimeString('vi-VN', { hour12: false });\n      var dateStr = d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });\n      t.textContent = '🕒 ' + timeStr + ' - ' + dateStr;\n    }\n  }\n\n  setInterval(updateClock, 1000);\n  setTimeout(updateClock, 300);\n\n  scope.$watch('msg', function(msg) {\n    if (!msg || msg.payload === undefined) return;\n    ensureHeaderContainer();\n    var el = document.getElementById('iot-hdr-online');\n    if (el) {\n      if (msg.payload === 'ONLINE') {\n        el.textContent = '🟢 ONLINE';\n        el.style.background = 'rgba(46, 125, 50, 0.85)';\n      } else {\n        el.textContent = '🔴 OFFLINE';\n        el.style.background = 'rgba(198, 40, 40, 0.85)';\n      }\n    }\n  });\n})(scope);\n</script>",
+        "storeOutMessages": false,
+        "fwdInMessages": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 850,
+        "y": 60,
         "wires": [
-            [
-                "45ec144ed93e6da1",
-                "f04f39f9b12a1e4d",
-                "ec9debca17d817fb",
-                "1a964d114ff0cd79",
-                "f823ac1e0d089a7f",
-                "c7dee82f85b8a0ac",
-                "fa6159a5a301f822",
-                "053d89feb7343e85",
-                "cd9871c9916e2b4c",
-                "2a8593263a884e2a",
-                "45bef19596f9a208",
-                "d1766a63ab207822"
-            ]
+            []
         ]
     },
     {
-        "id": "5c88f2d29c691d54",
+        "id": "91c9f60dff2fb070",
         "type": "mqtt in",
-        "z": "ef87aaf0e1d9b440",
+        "z": "68cddb7926ad10c1",
         "name": "Trạng thái kết nối (LWT)",
         "topic": "thung_rac/online",
         "qos": "1",
@@ -51,34 +40,54 @@
         "rap": true,
         "rh": 0,
         "inputs": 0,
-        "x": 620,
-        "y": 90,
+        "x": 520,
+        "y": 60,
         "wires": [
             [
-                "596fddaff40f5dd3"
+                "0ff988431b6afe46"
             ]
         ]
     },
     {
-        "id": "596fddaff40f5dd3",
-        "type": "ui_text",
-        "z": "ef87aaf0e1d9b440",
-        "group": "group_monitor_v4",
-        "order": 2,
-        "width": 0,
-        "height": 0,
-        "name": "ESP32 Online/Offline",
-        "label": "Kết nối ESP32:",
-        "format": "{{msg.payload == 'ONLINE' ? '🟢 ONLINE' : '🔴 OFFLINE'}}",
-        "layout": "row-spread",
-        "x": 920,
-        "y": 90,
-        "wires": []
+        "id": "cd97b56c490c187b",
+        "type": "mqtt in",
+        "z": "68cddb7926ad10c1",
+        "name": "Nhận trạng thái ESP32",
+        "topic": "thung_rac/status",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "mqtt_broker_emqx_v4",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 510,
+        "y": 320,
+        "wires": [
+            [
+                "a823bd8ce028c5ec",
+                "b81dc1d51c26085a",
+                "d2472b4d2e8ab232",
+                "48b3bd4d469482d7",
+                "8eb36a237a811a43",
+                "b861d54cb3f23508",
+                "e9e7fed6e1e13633",
+                "684334fadb0fbc65",
+                "3372514f982a99c4",
+                "5311c929ae00bafb",
+                "a10d52a56f4bb821",
+                "290528f9e17692fc",
+                "f24b2cfc2139b3b1",
+                "9976255e10387632",
+                "28a0b9a62ef8a7b5",
+                "b2e6a24ca39f1cf3"
+            ]
+        ]
     },
     {
-        "id": "d1766a63ab207822",
+        "id": "290528f9e17692fc",
         "type": "debug",
-        "z": "ef87aaf0e1d9b440",
+        "z": "68cddb7926ad10c1",
         "name": "Debug JSON",
         "active": true,
         "tosidebar": true,
@@ -86,59 +95,54 @@
         "tostatus": false,
         "complete": "payload",
         "targetType": "msg",
-        "x": 910,
-        "y": 130,
+        "x": 810,
+        "y": 110,
         "wires": []
     },
     {
-        "id": "45ec144ed93e6da1",
-        "type": "ui_gauge",
-        "z": "ef87aaf0e1d9b440",
-        "name": "Mức rác (%)",
+        "id": "a823bd8ce028c5ec",
+        "type": "ui_template",
+        "z": "68cddb7926ad10c1",
         "group": "group_monitor_v4",
-        "order": 3,
-        "width": 0,
-        "height": 0,
-        "gtype": "gage",
-        "title": "Mức rác trong thùng",
-        "label": "%",
-        "format": "{{msg.payload.percent}}",
-        "min": 0,
-        "max": 100,
-        "colors": [
-            "#00b500",
-            "#e6e600",
-            "#ca3838"
-        ],
-        "seg1": 50,
-        "seg2": 80,
-        "x": 910,
-        "y": 170,
-        "wires": []
+        "name": "Cột trụ mức rác (%)",
+        "order": 1,
+        "width": 6,
+        "height": 4,
+        "format": "<div style=\"display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; padding:6px 0;\">\n  <div style=\"font-weight:600; font-size:15px; margin-bottom:10px; color:#333;\">Mức rác trong thùng</div>\n  <div style=\"display:flex; align-items:flex-end; gap:18px;\">\n    <div style=\"position:relative; width:76px; height:140px; border:3px solid #546e7a; border-top:6px solid #455a64; border-radius:4px 4px 10px 10px; background:#eceff1; overflow:hidden;\">\n      <div style=\"position:absolute; bottom:0; left:0; right:0; transition:height 0.5s ease, background 0.4s ease;\" ng-style=\"{'height': (msg.payload.percent || 0) + '%', 'background': (msg.payload.percent >= 80 ? '#d32f2f' : (msg.payload.percent >= 50 ? '#f9a825' : '#2e7d32'))}\"></div>\n      <div style=\"position:relative; z-index:2; width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:700; color:#111; text-shadow:0 0 4px #fff;\">{{msg.payload.percent !== undefined ? msg.payload.percent : 0}}%</div>\n    </div>\n    <div style=\"display:flex; flex-direction:column; justify-content:space-between; height:140px; font-size:11px; color:#78909c; font-weight:600;\">\n      <span>100%</span>\n      <span>75%</span>\n      <span>50%</span>\n      <span>25%</span>\n      <span>0%</span>\n    </div>\n  </div>\n</div>",
+        "storeOutMessages": false,
+        "fwdInMessages": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 820,
+        "y": 160,
+        "wires": [
+            []
+        ]
     },
     {
-        "id": "f04f39f9b12a1e4d",
+        "id": "b81dc1d51c26085a",
         "type": "function",
-        "z": "ef87aaf0e1d9b440",
+        "z": "68cddb7926ad10c1",
         "name": "Lọc % rác cho biểu đồ",
         "func": "if (msg.payload.percent !== undefined) {\n    return { payload: msg.payload.percent };\n}\nreturn null;",
         "outputs": 1,
         "noerr": 0,
-        "x": 930,
-        "y": 210,
+        "x": 830,
+        "y": 200,
         "wires": [
             [
-                "563cae578a5d9485"
+                "d55034ecf7259174"
             ]
         ]
     },
     {
-        "id": "563cae578a5d9485",
+        "id": "d55034ecf7259174",
         "type": "ui_chart",
-        "z": "ef87aaf0e1d9b440",
+        "z": "68cddb7926ad10c1",
         "name": "Biểu đồ mức rác (%)",
         "group": "group_monitor_v4",
-        "order": 4,
+        "order": 2,
         "width": 6,
         "height": 3,
         "label": "Biểu đồ mức rác (%)",
@@ -158,112 +162,108 @@
             "#2196f3"
         ],
         "outputs": 1,
-        "x": 1160,
-        "y": 210,
+        "x": 1060,
+        "y": 200,
         "wires": [
             []
         ]
     },
     {
-        "id": "ec9debca17d817fb",
+        "id": "8eb36a237a811a43",
         "type": "ui_text",
-        "z": "ef87aaf0e1d9b440",
-        "group": "group_monitor_v4",
-        "order": 5,
-        "width": 0,
-        "height": 0,
-        "name": "Trạng thái nắp",
-        "label": "Nắp thùng rác:",
-        "format": "{{msg.payload.lid}}",
-        "layout": "row-spread",
-        "x": 920,
-        "y": 250,
-        "wires": []
-    },
-    {
-        "id": "1a964d114ff0cd79",
-        "type": "ui_text",
-        "z": "ef87aaf0e1d9b440",
-        "group": "group_monitor_v4",
-        "order": 6,
-        "width": 0,
-        "height": 0,
-        "name": "Trạng thái loa",
-        "label": "Âm thanh (Loa):",
-        "format": "{{msg.payload.sound ? 'ĐANG BẬT (' + msg.payload.volume + '%)' : 'ĐANG TẮT'}}",
-        "layout": "row-spread",
-        "x": 920,
-        "y": 290,
-        "wires": []
-    },
-    {
-        "id": "f823ac1e0d089a7f",
-        "type": "ui_text",
-        "z": "ef87aaf0e1d9b440",
+        "z": "68cddb7926ad10c1",
         "group": "group_mq135_v4",
         "order": 1,
         "width": 0,
         "height": 0,
         "name": "Trạng thái MQ-135",
         "label": "Trạng thái:",
-        "format": "{{msg.payload.gas_status}}",
+        "format": "{{msg.payload.gas_status == 'Cảnh báo cháy' ? '🔥 Cảnh báo cháy' : (msg.payload.gas_status == 'Có mùi hôi' ? '⚠️ Có mùi hôi' : (msg.payload.gas_status == 'Đang tắt' ? '⚪ Đang tắt' : '✅ Bình thường'))}}",
         "layout": "row-spread",
-        "x": 930,
-        "y": 330,
+        "x": 830,
+        "y": 320,
         "wires": []
     },
     {
-        "id": "c7dee82f85b8a0ac",
-        "type": "ui_text",
-        "z": "ef87aaf0e1d9b440",
+        "id": "b861d54cb3f23508",
+        "type": "function",
+        "z": "68cddb7926ad10c1",
+        "name": "Lọc ADC cho Gauge",
+        "func": "if (msg.payload.gas !== undefined && msg.payload.gas >= 0) {\n    return { payload: Number(msg.payload.gas) };\n}\nreturn null;",
+        "outputs": 1,
+        "noerr": 0,
+        "x": 830,
+        "y": 360,
+        "wires": [
+            [
+                "9150f8c4d7f4146d"
+            ]
+        ]
+    },
+    {
+        "id": "9150f8c4d7f4146d",
+        "type": "ui_gauge",
+        "z": "68cddb7926ad10c1",
+        "name": "Gauge ADC MQ-135",
         "group": "group_mq135_v4",
         "order": 2,
-        "width": 0,
-        "height": 0,
-        "name": "ADC MQ-135",
-        "label": "Giá trị ADC (0-4095):",
-        "format": "{{msg.payload.gas >= 0 ? msg.payload.gas : 'Chưa bật'}}",
-        "layout": "row-spread",
-        "x": 920,
-        "y": 370,
+        "width": 6,
+        "height": 4,
+        "gtype": "gage",
+        "title": "Giá trị ADC (MQ-135)",
+        "label": "ADC",
+        "format": "{{value}}",
+        "min": 0,
+        "max": 4095,
+        "colors": [
+            "#00b500",
+            "#ff9800",
+            "#ca3838"
+        ],
+        "seg1": 1050,
+        "seg2": 1850,
+        "diff": false,
+        "className": "",
+        "x": 1060,
+        "y": 360,
         "wires": []
     },
     {
-        "id": "fa6159a5a301f822",
+        "id": "e9e7fed6e1e13633",
         "type": "ui_text",
-        "z": "ef87aaf0e1d9b440",
+        "z": "68cddb7926ad10c1",
         "group": "group_mq135_v4",
         "order": 3,
         "width": 0,
         "height": 0,
         "name": "PPM MQ-135",
-        "label": "Nồng độ (PPM):",
+        "label": "Nồng độ quy đổi (PPM):",
         "format": "{{msg.payload.gas_ppm >= 0 ? msg.payload.gas_ppm + ' ppm' : 'Chưa bật'}}",
         "layout": "row-spread",
-        "x": 920,
-        "y": 410,
+        "x": 820,
+        "y": 400,
         "wires": []
     },
     {
-        "id": "053d89feb7343e85",
+        "id": "684334fadb0fbc65",
         "type": "function",
-        "z": "ef87aaf0e1d9b440",
+        "z": "68cddb7926ad10c1",
         "name": "Lọc PPM cho biểu đồ",
         "func": "if (msg.payload.gas_ppm !== undefined && msg.payload.gas_ppm >= 0) {\n    return { payload: msg.payload.gas_ppm };\n}\nreturn null;",
         "outputs": 1,
         "noerr": 0,
-        "x": 930,
-        "y": 450,
+        "x": 830,
+        "y": 440,
         "wires": [
             [
-                "1885a4e89c2e7753"
+                "dd6a2ed7716ba602"
             ]
         ]
     },
     {
-        "id": "1885a4e89c2e7753",
+        "id": "dd6a2ed7716ba602",
         "type": "ui_chart",
-        "z": "ef87aaf0e1d9b440",
+        "z": "68cddb7926ad10c1",
         "name": "Biểu đồ PPM",
         "group": "group_mq135_v4",
         "order": 4,
@@ -274,7 +274,7 @@
         "legend": "false",
         "xformat": "HH:mm:ss",
         "interpolate": "linear",
-        "nodata": "Chưa có dữ liệu MQ-135 (ENABLE_MQ135 = false)",
+        "nodata": "Đang chờ dữ liệu MQ-135...",
         "dot": false,
         "ymin": "0",
         "ymax": "",
@@ -286,32 +286,32 @@
             "#ff7043"
         ],
         "outputs": 1,
-        "x": 1150,
-        "y": 450,
+        "x": 1050,
+        "y": 440,
         "wires": [
             []
         ]
     },
     {
-        "id": "45bef19596f9a208",
+        "id": "a10d52a56f4bb821",
         "type": "function",
-        "z": "ef87aaf0e1d9b440",
+        "z": "68cddb7926ad10c1",
         "name": "Tạo dòng CSV",
         "func": "const now = new Date().toLocaleString('vi-VN');\nconst p = msg.payload;\nconst line = `${now},${p.lid},${p.auto_mode},${p.percent},${p.sound},${p.volume},${p.gas},${p.gas_ppm},${p.gas_status}\\n`;\nreturn { payload: line };",
         "outputs": 1,
         "noerr": 0,
-        "x": 910,
-        "y": 490,
+        "x": 810,
+        "y": 480,
         "wires": [
             [
-                "5a27f3bf6ea64c6b"
+                "2b10a0552ea68062"
             ]
         ]
     },
     {
-        "id": "5a27f3bf6ea64c6b",
+        "id": "2b10a0552ea68062",
         "type": "file",
-        "z": "ef87aaf0e1d9b440",
+        "z": "68cddb7926ad10c1",
         "name": "Ghi log CSV",
         "filename": "thung_rac_log.csv",
         "filenameType": "str",
@@ -319,61 +319,128 @@
         "createDir": true,
         "overwriteFile": "false",
         "encoding": "utf8",
-        "x": 1140,
-        "y": 490,
+        "x": 1040,
+        "y": 480,
         "wires": [
             []
         ]
     },
     {
-        "id": "cd9871c9916e2b4c",
+        "id": "b2e6a24ca39f1cf3",
         "type": "function",
-        "z": "ef87aaf0e1d9b440",
+        "z": "68cddb7926ad10c1",
+        "name": "Kiểm tra cảnh báo",
+        "func": "const p = msg.payload;\nconst now = Date.now();\nconst lastAlert = context.get('lastAlert') || 0;\nif (now - lastAlert < 20000) return null;\n\nif (p.gas_status === 'Cảnh báo cháy') {\n    context.set('lastAlert', now);\n    return { topic: 'CẢNH BÁO CHÁY!', payload: 'Phát hiện khói/nhiệt bất thường trong thùng rác! ADC = ' + p.gas };\n}\nif (p.gas_status === 'Có mùi hôi') {\n    context.set('lastAlert', now);\n    return { topic: 'CẢNH BÁO MÙI HÔI', payload: 'Thùng rác đang có mùi hôi (ADC = ' + p.gas + '). Vui lòng kiểm tra!' };\n}\nif (p.percent >= 90) {\n    context.set('lastAlert', now);\n    return { topic: 'THÙNG RÁC ĐẦY', payload: 'Mức rác hiện tại là ' + p.percent + '%. Vui lòng đi đổ!' };\n}\nreturn null;",
+        "outputs": 1,
+        "noerr": 0,
+        "x": 820,
+        "y": 520,
+        "wires": [
+            [
+                "8195956321b2e46d"
+            ]
+        ]
+    },
+    {
+        "id": "8195956321b2e46d",
+        "type": "ui_toast",
+        "z": "68cddb7926ad10c1",
+        "position": "top right",
+        "displayTime": "6",
+        "highlight": "#d32f2f",
+        "sendall": true,
+        "outputs": 0,
+        "ok": "OK",
+        "cancel": "",
+        "raw": false,
+        "className": "",
+        "topic": "",
+        "name": "Thông báo Popup",
+        "x": 1060,
+        "y": 520,
+        "wires": []
+    },
+    {
+        "id": "d2472b4d2e8ab232",
+        "type": "ui_text",
+        "z": "68cddb7926ad10c1",
+        "group": "group_control_v4",
+        "order": 6,
+        "width": 0,
+        "height": 0,
+        "name": "Trạng thái nắp",
+        "label": "Nắp thùng rác:",
+        "format": "{{msg.payload.lid == 'OPEN' ? '🟢 ĐANG MỞ' : '🔒 ĐÃ ĐÓNG'}}",
+        "layout": "row-spread",
+        "x": 820,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "48b3bd4d469482d7",
+        "type": "ui_text",
+        "z": "68cddb7926ad10c1",
+        "group": "group_control_v4",
+        "order": 7,
+        "width": 0,
+        "height": 0,
+        "name": "Trạng thái loa",
+        "label": "Âm thanh (Loa):",
+        "format": "{{msg.payload.sound ? '🔊 BẬT (' + msg.payload.volume + '%)' : '🔇 ĐÃ TẮT'}}",
+        "layout": "row-spread",
+        "x": 820,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "3372514f982a99c4",
+        "type": "function",
+        "z": "68cddb7926ad10c1",
         "name": "Đồng bộ loa",
         "func": "if (msg.payload.sound !== undefined) {\n    return { payload: msg.payload.sound ? 'UNMUTE' : 'MUTE' };\n}\nreturn null;",
         "outputs": 1,
         "noerr": 0,
-        "x": 910,
-        "y": 540,
+        "x": 810,
+        "y": 570,
         "wires": [
             [
-                "63f4b21a7a49afae"
+                "eac3e29188ae3584"
             ]
         ]
     },
     {
-        "id": "2a8593263a884e2a",
+        "id": "5311c929ae00bafb",
         "type": "function",
-        "z": "ef87aaf0e1d9b440",
+        "z": "68cddb7926ad10c1",
         "name": "Đồng bộ Auto",
         "func": "if (msg.payload.auto_mode !== undefined) {\n    return { payload: msg.payload.auto_mode ? 'AUTO_ON' : 'AUTO_OFF' };\n}\nreturn null;",
         "outputs": 1,
         "noerr": 0,
-        "x": 910,
-        "y": 580,
+        "x": 810,
+        "y": 610,
         "wires": [
             [
-                "990325e9de0fe8d2"
+                "de767f889642c653"
             ]
         ]
     },
     {
-        "id": "b7c1799b7ba41d0f",
+        "id": "fb13141f18a5076b",
         "type": "mqtt out",
-        "z": "ef87aaf0e1d9b440",
+        "z": "68cddb7926ad10c1",
         "name": "Gửi lệnh xuống ESP32",
         "topic": "thung_rac/cmd",
         "qos": "0",
         "retain": "false",
         "broker": "mqtt_broker_emqx_v4",
-        "x": 1520,
-        "y": 660,
+        "x": 1320,
+        "y": 680,
         "wires": []
     },
     {
-        "id": "c547da202f78e426",
+        "id": "a9fb5d78fec1fa6c",
         "type": "ui_button",
-        "z": "ef87aaf0e1d9b440",
+        "z": "68cddb7926ad10c1",
         "name": "Mở giữ nắp",
         "group": "group_control_v4",
         "order": 1,
@@ -387,18 +454,18 @@
         "payload": "OPEN",
         "payloadType": "str",
         "topic": "thung_rac/cmd",
-        "x": 900,
-        "y": 630,
+        "x": 810,
+        "y": 660,
         "wires": [
             [
-                "b7c1799b7ba41d0f"
+                "fb13141f18a5076b"
             ]
         ]
     },
     {
-        "id": "2679bed713e03cee",
+        "id": "24087aa510c1fe0f",
         "type": "ui_button",
-        "z": "ef87aaf0e1d9b440",
+        "z": "68cddb7926ad10c1",
         "name": "Đóng nắp",
         "group": "group_control_v4",
         "order": 2,
@@ -412,23 +479,48 @@
         "payload": "CLOSE",
         "payloadType": "str",
         "topic": "thung_rac/cmd",
-        "x": 900,
-        "y": 670,
+        "x": 800,
+        "y": 700,
         "wires": [
             [
-                "b7c1799b7ba41d0f"
+                "fb13141f18a5076b"
             ]
         ]
     },
     {
-        "id": "63f4b21a7a49afae",
+        "id": "b54c079a787268e4",
+        "type": "ui_button",
+        "z": "68cddb7926ad10c1",
+        "name": "Đọc % rác ngay",
+        "group": "group_control_v4",
+        "order": 3,
+        "width": 6,
+        "height": 1,
+        "passthru": false,
+        "label": "ĐỌC MỨC RÁC NGAY",
+        "color": "white",
+        "bgcolor": "#0277bd",
+        "icon": "refresh",
+        "payload": "CHECK",
+        "payloadType": "str",
+        "topic": "thung_rac/cmd",
+        "x": 820,
+        "y": 740,
+        "wires": [
+            [
+                "fb13141f18a5076b"
+            ]
+        ]
+    },
+    {
+        "id": "eac3e29188ae3584",
         "type": "ui_switch",
-        "z": "ef87aaf0e1d9b440",
+        "z": "68cddb7926ad10c1",
         "name": "Công tắc loa",
         "label": "Âm thanh (Loa)",
         "tooltip": "Gạt để Bật/Tắt loa thông báo",
         "group": "group_control_v4",
-        "order": 3,
+        "order": 4,
         "width": 6,
         "height": 1,
         "passthru": false,
@@ -444,23 +536,23 @@
         "officon": "volume_off",
         "offcolor": "#757575",
         "animate": true,
-        "x": 1150,
-        "y": 540,
+        "x": 1050,
+        "y": 570,
         "wires": [
             [
-                "b7c1799b7ba41d0f"
+                "fb13141f18a5076b"
             ]
         ]
     },
     {
-        "id": "990325e9de0fe8d2",
+        "id": "de767f889642c653",
         "type": "ui_switch",
-        "z": "ef87aaf0e1d9b440",
+        "z": "68cddb7926ad10c1",
         "name": "Công tắc Auto/Manual",
         "label": "Tự động mở nắp (Cảm biến)",
         "tooltip": "Bật/Tắt cảm biến vẫy tay mở nắp",
         "group": "group_control_v4",
-        "order": 4,
+        "order": 5,
         "width": 6,
         "height": 1,
         "passthru": false,
@@ -469,25 +561,41 @@
         "topicType": "str",
         "onvalue": "AUTO_ON",
         "onvalueType": "str",
-        "onicon": "sensors",
+        "onicon": "wifi_tethering",
         "oncolor": "#1565c0",
         "offvalue": "AUTO_OFF",
         "offvalueType": "str",
-        "officon": "sensors_off",
+        "officon": "block",
         "offcolor": "#757575",
         "animate": true,
-        "x": 1150,
-        "y": 580,
+        "x": 1060,
+        "y": 620,
         "wires": [
             [
-                "b7c1799b7ba41d0f"
+                "fb13141f18a5076b"
             ]
         ]
     },
     {
-        "id": "25b67c4ee54c91a8",
+        "id": "f24b2cfc2139b3b1",
+        "type": "function",
+        "z": "68cddb7926ad10c1",
+        "name": "Đồng bộ Âm lượng",
+        "func": "if (msg.payload.volume !== undefined) {\n    return { payload: msg.payload.volume };\n}\nreturn null;",
+        "outputs": 1,
+        "noerr": 0,
+        "x": 630,
+        "y": 800,
+        "wires": [
+            [
+                "c68dd1f651f83b54"
+            ]
+        ]
+    },
+    {
+        "id": "c68dd1f651f83b54",
         "type": "ui_slider",
-        "z": "ef87aaf0e1d9b440",
+        "z": "68cddb7926ad10c1",
         "name": "Âm lượng loa",
         "label": "Âm lượng (%)",
         "tooltip": "",
@@ -502,34 +610,50 @@
         "min": 0,
         "max": 100,
         "step": 5,
-        "x": 910,
-        "y": 760,
+        "x": 850,
+        "y": 800,
         "wires": [
             [
-                "0e5a31f24ed3e263"
+                "fc08cb87dba599ad"
             ]
         ]
     },
     {
-        "id": "0e5a31f24ed3e263",
+        "id": "fc08cb87dba599ad",
         "type": "function",
-        "z": "ef87aaf0e1d9b440",
+        "z": "68cddb7926ad10c1",
         "name": "Tạo lệnh VOL",
         "func": "return { payload: 'VOL:' + msg.payload };",
         "outputs": 1,
         "noerr": 0,
-        "x": 1150,
-        "y": 760,
+        "x": 1070,
+        "y": 800,
         "wires": [
             [
-                "b7c1799b7ba41d0f"
+                "fb13141f18a5076b"
             ]
         ]
     },
     {
-        "id": "4fa87bf7c6e51fd6",
+        "id": "9976255e10387632",
+        "type": "function",
+        "z": "68cddb7926ad10c1",
+        "name": "Đồng bộ Ngưỡng mùi",
+        "func": "if (msg.payload.odor_th !== undefined) {\n    return { payload: msg.payload.odor_th };\n}\nreturn null;",
+        "outputs": 1,
+        "noerr": 0,
+        "x": 630,
+        "y": 850,
+        "wires": [
+            [
+                "e9e609bac3143212"
+            ]
+        ]
+    },
+    {
+        "id": "e9e609bac3143212",
         "type": "ui_numeric",
-        "z": "ef87aaf0e1d9b440",
+        "z": "68cddb7926ad10c1",
         "name": "Ngưỡng mùi hôi (ADC)",
         "label": "Ngưỡng mùi (ADC)",
         "tooltip": "",
@@ -545,34 +669,50 @@
         "min": 200,
         "max": 4000,
         "step": 50,
-        "x": 930,
-        "y": 810,
+        "x": 860,
+        "y": 850,
         "wires": [
             [
-                "5987c06cbf684ffd"
+                "670d784507b601e1"
             ]
         ]
     },
     {
-        "id": "5987c06cbf684ffd",
+        "id": "670d784507b601e1",
         "type": "function",
-        "z": "ef87aaf0e1d9b440",
+        "z": "68cddb7926ad10c1",
         "name": "Tạo lệnh ODOR",
         "func": "return { payload: 'ODOR:' + msg.payload };",
         "outputs": 1,
         "noerr": 0,
-        "x": 1150,
-        "y": 810,
+        "x": 1070,
+        "y": 850,
         "wires": [
             [
-                "b7c1799b7ba41d0f"
+                "fb13141f18a5076b"
             ]
         ]
     },
     {
-        "id": "3689b2a6d114476f",
+        "id": "28a0b9a62ef8a7b5",
+        "type": "function",
+        "z": "68cddb7926ad10c1",
+        "name": "Đồng bộ Ngưỡng cháy",
+        "func": "if (msg.payload.fire_th !== undefined) {\n    return { payload: msg.payload.fire_th };\n}\nreturn null;",
+        "outputs": 1,
+        "noerr": 0,
+        "x": 630,
+        "y": 900,
+        "wires": [
+            [
+                "6eadfae09e02af7d"
+            ]
+        ]
+    },
+    {
+        "id": "6eadfae09e02af7d",
         "type": "ui_numeric",
-        "z": "ef87aaf0e1d9b440",
+        "z": "68cddb7926ad10c1",
         "name": "Ngưỡng báo cháy (ADC)",
         "label": "Ngưỡng cháy (ADC)",
         "tooltip": "",
@@ -588,91 +728,39 @@
         "min": 500,
         "max": 4095,
         "step": 50,
-        "x": 930,
-        "y": 860,
+        "x": 860,
+        "y": 900,
         "wires": [
             [
-                "9a743e64f5e3e5d2"
+                "2e5e8dc41e9dd464"
             ]
         ]
     },
     {
-        "id": "9a743e64f5e3e5d2",
+        "id": "2e5e8dc41e9dd464",
         "type": "function",
-        "z": "ef87aaf0e1d9b440",
+        "z": "68cddb7926ad10c1",
         "name": "Tạo lệnh FIRE",
         "func": "return { payload: 'FIRE:' + msg.payload };",
         "outputs": 1,
         "noerr": 0,
-        "x": 1150,
-        "y": 860,
+        "x": 1070,
+        "y": 900,
         "wires": [
             [
-                "b7c1799b7ba41d0f"
+                "fb13141f18a5076b"
             ]
         ]
     },
     {
-        "id": "4c6eb5ec97bebae5",
-        "type": "inject",
-        "z": "ef87aaf0e1d9b440",
-        "name": "Cập nhật đồng hồ (1s)",
-        "props": [
-            {
-                "p": "payload"
-            }
-        ],
-        "repeat": "1",
-        "crontab": "",
-        "once": true,
-        "onceDelay": 0.1,
-        "topic": "",
-        "payload": "",
-        "payloadType": "date",
-        "x": 650,
-        "y": 40,
-        "wires": [
-            [
-                "b63a4d12d5d8e8f2"
-            ]
-        ]
-    },
-    {
-        "id": "b63a4d12d5d8e8f2",
-        "type": "function",
-        "z": "ef87aaf0e1d9b440",
-        "name": "Định dạng giờ VN",
-        "func": "const d = new Date(msg.payload);\nconst timeStr = d.toLocaleTimeString('vi-VN', { hour12: false });\nconst dateStr = d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });\nreturn { payload: `${timeStr} - ${dateStr}` };",
-        "outputs": 1,
-        "noerr": 0,
-        "x": 910,
-        "y": 40,
-        "wires": [
-            [
-                "1545abda1840aeea"
-            ]
-        ]
-    },
-    {
-        "id": "1545abda1840aeea",
-        "type": "ui_text",
-        "z": "ef87aaf0e1d9b440",
-        "group": "group_monitor_v4",
+        "id": "group_monitor_v4",
+        "type": "ui_group",
+        "name": "Giám sát trạng thái",
+        "tab": "ui_tab_thung_rac_v4",
         "order": 1,
-        "width": 0,
-        "height": 0,
-        "name": "Đồng hồ thời gian thực",
-        "label": "Thời gian thực:",
-        "format": "{{msg.payload}}",
-        "layout": "row-spread",
-        "className": "",
-        "style": false,
-        "font": "",
-        "fontSize": "",
-        "color": "#000000",
-        "x": 1160,
-        "y": 40,
-        "wires": []
+        "disp": true,
+        "width": "6",
+        "collapse": false
     },
     {
         "id": "mqtt_broker_emqx_v4",
@@ -701,16 +789,6 @@
         "willMsg": {},
         "userProps": "",
         "sessionExpiry": ""
-    },
-    {
-        "id": "group_monitor_v4",
-        "type": "ui_group",
-        "name": "Giám sát trạng thái",
-        "tab": "ui_tab_thung_rac_v4",
-        "order": 1,
-        "disp": true,
-        "width": "6",
-        "collapse": false
     },
     {
         "id": "group_mq135_v4",
@@ -752,7 +830,7 @@
         "hidden": false
     },
     {
-        "id": "af62f878530ff1b4",
+        "id": "97a5c702451d4d2b",
         "type": "global-config",
         "env": [],
         "modules": {
