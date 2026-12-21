@@ -153,7 +153,13 @@ Từ những bất tiện thực tế đó, dự án hướng tới thiết kế
 
 ---
 
-## 5. Sơ đồ khối & Lưu đồ thuật toán
+## 5. Sơ đồ nguyên lý & Lưu đồ thuật toán
+
+## Sơ đồ nguyên lý
+
+<p align="center">
+  <img src="images/sodonguyenly.png" width="100%">
+</p>
 
 - **Luồng mở nắp tự động:** Vẫy tay (≤ 7 cm) → Quay Servo mở nắp → Phát âm thanh mở nắp → Chờ ≥ 3s & hết vật cản → Quay Servo đóng nắp → Phát âm thanh đóng nắp → Đo & gửi % rác.
 - **Luồng giám sát định kỳ (mỗi 3 giây):** Kiểm tra nắp đang đóng → Đo % rác & MQ-135  → Đóng gói JSON gửi lên topic `thung_rac/status` → Node-RED cập nhật Dashboard & ghi file CSV.
