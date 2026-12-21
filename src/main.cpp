@@ -8,8 +8,8 @@
 #include <math.h>
 #include "am_thanh_esp32.h"
 
-const char* WIFI_SSID     = "tung";
-const char* WIFI_PASSWORD = "12345678";
+const char* WIFI_SSID     = "Trong Hung";
+const char* WIFI_PASSWORD = "06091980";
 
 const char* MQTT_BROKER   = "q9c68e1c.ala.asia-southeast1.emqxsl.com";
 const int   MQTT_PORT     = 8883;
@@ -47,11 +47,11 @@ const int TRIGGER_DIST   = 7;
 const float EMPTY_DIST   = 23.0;
 const float FULL_DIST    = 4.5;
 
-const bool ENABLE_MQ135  = false;
-const float R1_DIV       = 470.0;
-const float R2_DIV       = 820.0;
+const bool ENABLE_MQ135  = true;
+const float R1_DIV       = 9680.0;
+const float R2_DIV       = 9680.0;
 const float RL_VALUE     = 10000.0;
-const float VCC_SENSOR   = 5.0;
+const float VCC_SENSOR   = 5.07;
 const float VREF_ESP32   = 3.3;
 const float R0_CALIB     = 11698.8;
 

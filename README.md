@@ -1,8 +1,8 @@
-# 🗑️ HỆ THỐNG QUẢN LÝ RÁC THẢI THÔNG MINH IOT
+# 🗑️ THÙNG RÁC THÔNG MINH IOT
 
 Dự án cuối kỳ môn học: **Phát triển ứng dụng IoT (PHY3640)**  
 Trường: **Trường Đại học Khoa học Tự nhiên, ĐHQGHN (VNU-HUS)**  
-Giảng viên hướng dẫn: **Nguyễn Anh Tuấn**  
+Giảng viên: **Nguyễn Anh Tuấn**  
 Sinh viên thực hiện: **Nguyễn Trọng Tùng - 23001638**
 
 ---
@@ -18,7 +18,7 @@ Trong không gian sinh hoạt và làm việc cá nhân như bàn học, phòng 
 Từ những bất tiện thực tế đó, dự án hướng tới thiết kế một **thùng rác nhỏ thông minh IoT** phục vụ nhu cầu cá nhân với **4 mục tiêu cốt lõi**:
 1. **Tự động hóa không chạm:** Mở nắp tự động khi đưa tay lại gần nhờ cảm biến siêu âm và động cơ servo, đồng thời hỗ trợ nút bấm cơ và điều khiển từ xa khi cần giữ mở nắp lâu.
 2. **Theo dõi mức rác trực quan:** Đo lường chính xác phần trăm (%) rác bên trong thùng theo thời gian thực và hiển thị trên bảng điều khiển Node-RED (trên máy tính).
-3. **Tương tác âm thanh thân thiện:** Phát thông báo giọng nói tiếng Việt qua mạch khuếch đại I2S MAX98357A khi mở/đóng nắp, có thể bật/tắt loa hoặc chỉnh âm lượng linh hoạt để không làm phiền khi cần yên tĩnh.
+3. **Tương tác âm thanh thân thiện:** Phát thông báo giọng nói tiếng Việt qua mạch khuếch đại I2S MAX98357A khi mở/đóng nắp và cảnh báo, có thể bật/tắt loa hoặc chỉnh âm lượng linh hoạt.
 4. **Cảnh báo mùi hôi & khói sớm:** Tích hợp cảm biến MQ-135 theo dõi chất lượng không khí bên trong thùng rác (ADC/PPM) và đưa ra cảnh báo ngay khi vượt ngưỡng cài đặt.
 
 ### Nguồn cảm hứng và Động lực
@@ -86,21 +86,21 @@ Từ những bất tiện thực tế đó, dự án hướng tới thiết kế
       <td align="center">7</td>
       <td><b>Nút bấm cơ (Push Button)</b></td>
       <td align="center">1</td>
-      <td>Bấm ngắn để mở giữ/đóng nắp; nhấn giữ 1.5s cập nhật % rác</td>
+      <td>Nhấn để mở giữ nắp, chuyển từ tự động sang giữ mở, hoặc đóng nắp</td>
       <td align="center"><img src="images/button.webp" width="110"></td>
     </tr>
     <tr>
       <td align="center">8</td>
-      <td><b>Điện trở 470Ω & 820Ω</b></td>
-      <td align="center">1 cặp</td>
-      <td>Cầu phân áp hạ tín hiệu 5V từ chân A0 của MQ-135 xuống mức an toàn (&lt;3.3V) cho ESP32</td>
+      <td><b>Điện trở 9.68kΩ (1%)</b></td>
+      <td align="center">2</td>
+      <td>Cầu phân áp chia đôi (50%) hạ tín hiệu từ chân A0 của MQ-135 (nguồn thực 5.07V) xuống tối đa ~2.535V an toàn và nằm trọn trong vùng tuyến tính của ADC ESP32</td>
       <td align="center"><img src="images/tro.jpg" width="110"></td>
     </tr>
     <tr>
       <td align="center">9</td>
       <td><b>Mạch nguồn MB102</b></td>
       <td align="center">1</td>
-      <td>Hạ áp và cấp nguồn 5V/3.3V cho hệ thống</td>
+      <td>Hạ áp và cấp nguồn 5V (~5.07V thực đo) / 3.3V cho hệ thống</td>
       <td align="center"><img src="images/mb102.png" width="110"></td>
     </tr>
     <tr>
@@ -133,6 +133,7 @@ Từ những bất tiện thực tế đó, dự án hướng tới thiết kế
 
 - **Môi trường lập trình:** PlatformIO (Visual Studio Code) / Arduino C++
 - **Thư viện chính:** `WiFi`, `WiFiClientSecure`, `PubSubClient`, `ArduinoJson`, `ESP32Servo`, `ESP_I2S`
+- **Tạo dữ liệu âm thanh (`am_thanh_esp32.h`):** Python (Google Colab) sử dụng `gTTS` sinh giọng nói tiếng Việt và `ffmpeg` chuẩn hóa về **16 kHz, 16-bit PCM, Mono**, cắt khoảng lặng hai đầu (`silenceremove`), đóng gói thành mảng byte `PROGMEM`.
 - **MQTT Broker:** EMQX Cloud (MQTT over TLS/SSL, Port `8883`)
 - **Giao diện giám sát & điều khiển:** Node-RED Dashboard
   - **Giám sát trạng thái:** Đồng hồ thời gian thực, trạng thái kết nối ESP32 (`ONLINE`/`OFFLINE` qua MQTT LWT), đồng hồ Gauge % rác, biểu đồ lịch sử % rác, trạng thái nắp và loa.
@@ -146,17 +147,17 @@ Từ những bất tiện thực tế đó, dự án hướng tới thiết kế
 ## 4. Nguyên lý hoạt động
 
 1. **Kiểm soát nắp không chạm (Chế độ Auto):** Cảm biến HC-SR04 phía trước liên tục đo khoảng cách. Khi phát hiện vật cản ≤ 7 cm (lọc nhiễu 2 lần liên tiếp), ESP32 điều khiển Servo MG996R quay mở nắp và phát âm thanh qua loa MAX98357A. Sau tối thiểu 3 giây và không còn vật cản, nắp tự đóng lại.
-2. **Điều khiển thủ công:** Người dùng có thể bấm nút cơ (D12) hoặc bấm nút trên Node-RED Dashboard để mở giữ nắp, đóng nắp, hoặc gạt công tắc tắt/bật chế độ cảm biến tự động.
+2. **Điều khiển thủ công:** Người dùng có thể nhấn nút cơ hoặc bấm nút trên Node-RED Dashboard để mở giữ nắp, đóng nắp, hoặc gạt công tắc tắt/bật chế độ cảm biến tự động.
 3. **Giám sát mức rác thời gian thực:** Cảm biến HC-SR04 gắn dưới nắp đo khoảng cách đến mặt rác (lấy trung bình 7 lần đo), quy đổi ra phần trăm (%) dựa trên chiều cao thùng (`23.0 cm` rỗng, `4.5 cm` đầy) và tự động gửi JSON lên Node-RED mỗi **3 giây** (khi nắp đang đóng) hoặc ngay sau khi đóng nắp.
-4. **Cảnh báo mùi hôi & khói/cháy (MQ-135):** Cảm biến MQ-135 được đọc qua chân ADC `D34` rồi quy đổi sang giá trị **PPM**. Khi vượt ngưỡng `odorThreshold` hoặc `fireThreshold` (có thể chỉnh trực tiếp từ Dashboard), hệ thống phát âm thanh cảnh báo và cập nhật trạng thái lên Node-RED.
+4. **Cảnh báo mùi hôi & khói/cháy (MQ-135):** Cảm biến MQ-135 (nền không khí sạch thấp, hiệu chuẩn qua cầu phân áp 2 × `9.68kΩ` với `VCC_SENSOR = 5.04V`) được đọc qua chân ADC `D34` rồi quy đổi sang giá trị **PPM**. Khi vượt ngưỡng `odorThreshold` hoặc `fireThreshold` (có thể chỉnh trực tiếp từ Dashboard), hệ thống phát âm thanh cảnh báo và cập nhật trạng thái lên Node-RED.
 
 ---
 
 ## 5. Sơ đồ khối & Lưu đồ thuật toán
 
 - **Luồng mở nắp tự động:** Vẫy tay (≤ 7 cm) → Quay Servo mở nắp → Phát âm thanh mở nắp → Chờ ≥ 3s & hết vật cản → Quay Servo đóng nắp → Phát âm thanh đóng nắp → Đo & gửi % rác.
-- **Luồng giám sát định kỳ (mỗi 3 giây):** Kiểm tra nắp đang đóng → Đo % rác & MQ-135 (nếu bật) → Đóng gói JSON gửi lên topic `thung_rac/status` → Node-RED cập nhật Dashboard & ghi file CSV.
-- **Luồng điều khiển từ xa:** Node-RED gửi lệnh lên topic `thung_rac/cmd` (`OPEN`, `CLOSE`, `MUTE`, `UNMUTE`, `AUTO_ON`, `AUTO_OFF`, `VOL:<0-100>`, `ODOR:<val>`, `FIRE:<val>`) → ESP32 thực thi và phản hồi trạng thái mới.
+- **Luồng giám sát định kỳ (mỗi 3 giây):** Kiểm tra nắp đang đóng → Đo % rác & MQ-135  → Đóng gói JSON gửi lên topic `thung_rac/status` → Node-RED cập nhật Dashboard & ghi file CSV.
+- **Luồng điều khiển từ xa:** Node-RED gửi lệnh lên topic `thung_rac/cmd` (`OPEN`, `CLOSE`, `CHECK`, `MUTE`, `UNMUTE`, `AUTO_ON`, `AUTO_OFF`, `VOL:<0-100>`, `ODOR:<val>`, `FIRE:<val>`) → ESP32 thực thi và phản hồi trạng thái mới.
 
 ---
 
@@ -180,8 +181,8 @@ Toàn bộ các chân tín hiệu được bố trí gọn ở dãy bên trái c
 | | `BCLK` | `D33` (GPIO33) | Bit Clock |
 | | `DIN` | `D25` (GPIO25) | Data Input |
 | | `VIN` / `GND` | `5V` / `GND` | Nguồn chung |
-| **Cảm biến khí MQ-135** | `A0` | `D34` (GPIO34) | Qua cầu phân áp: `A0` → `470Ω` → `D34` → `820Ω` → `GND` |
-| | `VCC` / `GND` | `5V` / `GND` | Đổi `ENABLE_MQ135 = true` khi hoàn tất đấu nối |
+| **Cảm biến khí MQ-135** | `A0` | `D34` (GPIO34) | Qua cầu phân áp 50%: `A0` → `9.68kΩ` → `D34` → `9.68kΩ` → `GND` |
+| | `VCC` / `GND` | `5V` (5.07V) / `GND` | `ENABLE_MQ135 = true`, `R1_DIV = R2_DIV = 9680.0`, `VCC_SENSOR = 5.07` |
 
 ---
 
@@ -191,20 +192,22 @@ Toàn bộ các chân tín hiệu được bố trí gọn ở dãy bên trái c
 | :--- | :--- | :--- |
 | `thung_rac/status` | ESP32 → Node-RED | JSON chứa `lid`, `manual_hold`, `auto_mode`, `percent`, `sound`, `volume`, `gas`, `gas_ppm`, `gas_status`, `odor_th`, `fire_th` |
 | `thung_rac/online` | ESP32 → EMQX → Node-RED | Trạng thái `ONLINE` / `OFFLINE` (sử dụng Last Will and Testament - LWT) |
-| `thung_rac/cmd` | Node-RED → ESP32 | Các lệnh điều khiển từ xa (`OPEN`, `CLOSE`, `MUTE`, `UNMUTE`, `AUTO_ON`, `AUTO_OFF`, `VOL:xx`, `ODOR:xx`, `FIRE:xx`) |
+| `thung_rac/cmd` | Node-RED → ESP32 | Các lệnh điều khiển từ xa (`OPEN`, `CLOSE`, `CHECK`, `MUTE`, `UNMUTE`, `AUTO_ON`, `AUTO_OFF`, `VOL:xx`, `ODOR:xx`, `FIRE:xx`) |
 
 ---
 
-## 8. Cấu hình Node_red
+## 8. Cấu hình Node-RED
 
 <p align="center">
   <img src="images/Node_RED.png" width="80%">
 </p>
 
+---
 
 ## 9. Kết quả thực hiện
 
 ### Mô hình phần cứng
+- *(Chèn ảnh chụp mô hình phần cứng tại đây)*
 
 ### Giao diện Node-RED Dashboard
 - *(Chèn ảnh chụp màn hình Node-RED Dashboard tại đây)*
@@ -214,6 +217,6 @@ Toàn bộ các chân tín hiệu được bố trí gọn ở dãy bên trái c
 ## 10. Kết luận
 
 - Đã xây dựng thành công mô hình **Thùng rác thông minh IoT** sử dụng ESP32 DevKit V1 kết nối EMQX Cloud (TLS/SSL) và Node-RED Dashboard.
-- Hệ thống đáp ứng đầy đủ các tính năng: tự động đóng/mở không chạm, giám sát % rác theo thời gian thực, phát âm thanh tương tác qua I2S MAX98357A, tích hợp sẵn thuật toán đo và quy đổi PPM cho MQ-135, điều khiển/cài đặt từ xa (Auto/Manual, Loa, Âm lượng, Ngưỡng cảnh báo), giám sát trạng thái kết nối LWT và xuất log CSV phục vụ thống kê.
+- Hệ thống đáp ứng đầy đủ các tính năng: tự động đóng/mở không chạm, giám sát % rác theo thời gian thực, phát âm thanh tiếng Việt qua I2S MAX98357A, đo và quy đổi PPM cho MQ-135 với cầu phân áp 2 × `9.68kΩ` an toàn & tuyến tính, điều khiển/cài đặt từ xa (Auto/Manual, Loa, Âm lượng, Ngưỡng cảnh báo), giám sát trạng thái kết nối LWT và xuất log CSV phục vụ thống kê.
 
 🎥 **Video demo:** *(Chèn link video tại đây)*
