@@ -207,7 +207,18 @@ Toàn bộ các chân tín hiệu được bố trí gọn ở dãy bên trái c
 ## 9. Kết quả thực hiện
 
 ### Mô hình phần cứng
-- *(Chèn ảnh chụp mô hình phần cứng tại đây)*
+
+<p align="center">
+  <img src="images/20261221_121037.jpg" width="24%">
+  <img src="images/20261221_121019.jpg" width="24%">
+  <img src="images/20261221_121002.jpg" width="24%">
+  <img src="images/20261221_121111.jpg" width="24%">
+</p>
+
+### Giao diện Node-RED Dashboard
+<p align="center">
+  <img src="images/Node_REDui.png" width="90%">
+</p>
 
 ### Giao diện Node-RED Dashboard
 
