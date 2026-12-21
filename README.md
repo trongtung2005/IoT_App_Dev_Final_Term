@@ -164,7 +164,7 @@ Từ những bất tiện thực tế đó, dự án hướng tới thiết kế
 ### Lưu đồ thuật toán
 
 <p align="center">
-  <img src="images/luudo.png" width="100%">
+  <img src="images/luudo.png" width="50%">
 </p>
 
 - **Luồng mở nắp tự động:** Vẫy tay (≤ 7 cm) → Quay Servo mở nắp → Phát âm thanh mở nắp → Chờ ≥ 3s & hết vật cản → Quay Servo đóng nắp → Phát âm thanh đóng nắp → Đo & gửi % rác.
