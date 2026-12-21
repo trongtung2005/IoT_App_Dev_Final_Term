@@ -93,7 +93,7 @@ Từ những bất tiện thực tế đó, dự án hướng tới thiết kế
       <td align="center">8</td>
       <td><b>Điện trở 9.68kΩ (1%)</b></td>
       <td align="center">2</td>
-      <td>Cầu phân áp chia đôi (50%) hạ tín hiệu từ chân A0 của MQ-135 (nguồn thực 5.07V) xuống tối đa ~2.535V an toàn và nằm trọn trong vùng tuyến tính của ADC ESP32</td>
+      <td>Cầu phân áp chia đôi (50%) hạ tín hiệu từ chân AO của MQ-135 (nguồn thực 5.07V) xuống tối đa ~2.535V an toàn và nằm trọn trong vùng tuyến tính của ADC ESP32</td>
       <td align="center"><img src="images/tro.jpg" width="110"></td>
     </tr>
     <tr>
@@ -149,20 +149,26 @@ Từ những bất tiện thực tế đó, dự án hướng tới thiết kế
 1. **Kiểm soát nắp không chạm (Chế độ Auto):** Cảm biến HC-SR04 phía trước liên tục đo khoảng cách. Khi phát hiện vật cản ≤ 7 cm (lọc nhiễu 2 lần liên tiếp), ESP32 điều khiển Servo MG996R quay mở nắp và phát âm thanh qua loa MAX98357A. Sau tối thiểu 3 giây và không còn vật cản, nắp tự đóng lại.
 2. **Điều khiển thủ công:** Người dùng có thể nhấn nút cơ hoặc bấm nút trên Node-RED Dashboard để mở giữ nắp, đóng nắp, hoặc gạt công tắc tắt/bật chế độ cảm biến tự động.
 3. **Giám sát mức rác thời gian thực:** Cảm biến HC-SR04 gắn dưới nắp đo khoảng cách đến mặt rác (lấy trung bình 7 lần đo), quy đổi ra phần trăm (%) dựa trên chiều cao thùng (`23.0 cm` rỗng, `4.5 cm` đầy) và tự động gửi JSON lên Node-RED mỗi **3 giây** (khi nắp đang đóng) hoặc ngay sau khi đóng nắp.
-4. **Cảnh báo mùi hôi & khói/cháy (MQ-135):** Cảm biến MQ-135 (nền không khí sạch thấp, hiệu chuẩn qua cầu phân áp 2 × `9.68kΩ` với `VCC_SENSOR = 5.04V`) được đọc qua chân ADC `D34` rồi quy đổi sang giá trị **PPM**. Khi vượt ngưỡng `odorThreshold` hoặc `fireThreshold` (có thể chỉnh trực tiếp từ Dashboard), hệ thống phát âm thanh cảnh báo và cập nhật trạng thái lên Node-RED.
+4. **Cảnh báo mùi hôi & khói/cháy (MQ-135):** Cảm biến MQ-135 (nền không khí sạch thấp, hiệu chuẩn qua cầu phân áp 2 × `9.68kΩ` với `VCC_SENSOR = 5.07V`) được đọc qua chân ADC `D34` rồi quy đổi sang giá trị **PPM**. Khi vượt ngưỡng `odorThreshold` hoặc `fireThreshold` (có thể chỉnh trực tiếp từ Dashboard), hệ thống phát âm thanh cảnh báo và cập nhật trạng thái lên Node-RED.
 
 ---
 
 ## 5. Sơ đồ nguyên lý & Lưu đồ thuật toán
 
-## Sơ đồ nguyên lý
+### Sơ đồ nguyên lý
 
 <p align="center">
   <img src="images/sodonguyenly.png" width="100%">
 </p>
 
+### Lưu đồ thuật toán
+
+<p align="center">
+  <img src="images/luudo.png" width="100%">
+</p>
+
 - **Luồng mở nắp tự động:** Vẫy tay (≤ 7 cm) → Quay Servo mở nắp → Phát âm thanh mở nắp → Chờ ≥ 3s & hết vật cản → Quay Servo đóng nắp → Phát âm thanh đóng nắp → Đo & gửi % rác.
-- **Luồng giám sát định kỳ (mỗi 3 giây):** Kiểm tra nắp đang đóng → Đo % rác & MQ-135  → Đóng gói JSON gửi lên topic `thung_rac/status` → Node-RED cập nhật Dashboard & ghi file CSV.
+- **Luồng giám sát định kỳ (mỗi 3 giây):** Kiểm tra nắp đang đóng → Đo % rác & MQ-135 → Đóng gói JSON gửi lên topic `thung_rac/status` → Node-RED cập nhật Dashboard & ghi file CSV.
 - **Luồng điều khiển từ xa:** Node-RED gửi lệnh lên topic `thung_rac/cmd` (`OPEN`, `CLOSE`, `CHECK`, `MUTE`, `UNMUTE`, `AUTO_ON`, `AUTO_OFF`, `VOL:<0-100>`, `ODOR:<val>`, `FIRE:<val>`) → ESP32 thực thi và phản hồi trạng thái mới.
 
 ---
@@ -187,7 +193,7 @@ Toàn bộ các chân tín hiệu được bố trí gọn ở dãy bên trái c
 | | `BCLK` | `D33` (GPIO33) | Bit Clock |
 | | `DIN` | `D25` (GPIO25) | Data Input |
 | | `VIN` / `GND` | `5V` / `GND` | Nguồn chung |
-| **Cảm biến khí MQ-135** | `A0` | `D34` (GPIO34) | Qua cầu phân áp 50%: `A0` → `9.68kΩ` → `D34` → `9.68kΩ` → `GND` |
+| **Cảm biến khí MQ-135** | `AO` | `D34` (GPIO34) | Qua cầu phân áp 50%: `AO` → `9.68kΩ` → `D34` → `9.68kΩ` → `GND` |
 | | `VCC` / `GND` | `5V` (5.07V) / `GND` | `ENABLE_MQ135 = true`, `R1_DIV = R2_DIV = 9680.0`, `VCC_SENSOR = 5.07` |
 
 ---
