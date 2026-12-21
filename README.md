@@ -241,3 +241,16 @@ Toàn bộ các chân tín hiệu được bố trí gọn ở dãy bên trái c
 - Hệ thống đáp ứng đầy đủ các tính năng: tự động đóng/mở không chạm, giám sát % rác theo thời gian thực, phát âm thanh tiếng Việt qua I2S MAX98357A, đo và quy đổi PPM cho MQ-135 với cầu phân áp 2 × `9.68kΩ` an toàn & tuyến tính, điều khiển/cài đặt từ xa (Auto/Manual, Loa, Âm lượng, Ngưỡng cảnh báo), giám sát trạng thái kết nối LWT và xuất log CSV phục vụ thống kê.
 
 🎥 **Video demo:** https://drive.google.com/file/d/1EWdL1S9-Awi0AXzKsullQIWizM5TLwzC/view?usp=sharing
+
+---
+
+## 11. Tài liệu tham khảo
+
+### Tài liệu phần cứng & Datasheet
+1. Espressif Systems, *ESP32 Technical Reference Manual & Datasheet* — [docs.espressif.com](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/)
+2. Winsen Electronics, *MQ-135 Air Quality Gas Sensor Datasheet* — thông số cảm biến và đường đặc tính quy đổi nồng độ khí PPM.
+3. Analog Devices (Maxim Integrated), *MAX98357A/MAX98357B Tiny, Low-Cost, PCM Class D Amplifier Datasheet* — giao tiếp âm thanh số I2S.
+4. Cytron / ElecFreaks, *HC-SR04 Ultrasonic Distance Sensor User's Manual*.
+
+### Dự án tham khảo
+5. Hackaday.io, *Smart Trash Bin* — [hackaday.io/project/160066-smart-trash-bin](https://hackaday.io/project/160066-smart-trash-bin)
