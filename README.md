@@ -188,11 +188,11 @@ Toàn bộ các chân tín hiệu được bố trí gọn ở dãy bên trái c
 
 ## 7. Cấu hình MQTT Topics
 
-| Topic | Chiều truyền | Nội dung |
-| :--- | :--- | :--- |
-| `thung_rac/status` | ESP32 → Node-RED | JSON chứa `lid`, `manual_hold`, `auto_mode`, `percent`, `sound`, `volume`, `gas`, `gas_ppm`, `gas_status`, `odor_th`, `fire_th` |
-| `thung_rac/online` | ESP32 → EMQX → Node-RED | Trạng thái `ONLINE` / `OFFLINE` (sử dụng Last Will and Testament - LWT) |
-| `thung_rac/cmd` | Node-RED → ESP32 | Các lệnh điều khiển từ xa (`OPEN`, `CLOSE`, `CHECK`, `MUTE`, `UNMUTE`, `AUTO_ON`, `AUTO_OFF`, `VOL:xx`, `ODOR:xx`, `FIRE:xx`) |
+| Topic | Chiều truyền | QoS | Nội dung |
+| :--- | :--- | :---: | :--- |
+| `thung_rac/status` | ESP32 → Node-RED | `0` | JSON chứa `lid`, `manual_hold`, `auto_mode`, `percent`, `sound`, `volume`, `gas`, `gas_ppm`, `gas_status`, `odor_th`, `fire_th` |
+| `thung_rac/online` | ESP32 → EMQX → Node-RED | `1` *(Retain)* | Trạng thái `ONLINE` / `OFFLINE` (sử dụng Last Will and Testament - LWT) |
+| `thung_rac/cmd` | Node-RED → ESP32 | `0` | Các lệnh điều khiển từ xa (`OPEN`, `CLOSE`, `CHECK`, `MUTE`, `UNMUTE`, `AUTO_ON`, `AUTO_OFF`, `VOL:xx`, `ODOR:xx`, `FIRE:xx`) |
 
 ---
 
